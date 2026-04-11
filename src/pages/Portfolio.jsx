@@ -1,0 +1,453 @@
+import { useState, useEffect } from "react";
+import { X, Play, Youtube, Grid, Film, Loader2 } from "lucide-react";
+import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
+
+// ── YouTube config ────────────────────────────────────────────────────────────
+// Set VITE_YOUTUBE_CHANNEL_ID and VITE_YOUTUBE_API_KEY in your .env file.
+const env = /** @type {any} */ (import.meta).env || {};
+const CHANNEL_ID = env.VITE_YOUTUBE_CHANNEL_ID || "UCVj_Z7NlSCOY6OVWuonH7og";
+const API_KEY    = env.VITE_YOUTUBE_API_KEY;
+const HAS_API_KEY = typeof API_KEY === "string" && API_KEY.trim().length > 0;
+const MAX_RESULTS_PER_PAGE = 50;
+const MAX_PAGINATION_PAGES = 50;
+
+async function fetchChannelVideosPage(pageToken = "") {
+  if (!HAS_API_KEY) {
+    throw new Error("YouTube API key is not configured.");
+  }
+
+  const url = new URL("https://www.googleapis.com/youtube/v3/search");
+  url.searchParams.set("key", API_KEY);
+  url.searchParams.set("channelId", CHANNEL_ID);
+  url.searchParams.set("part", "snippet,id");
+  url.searchParams.set("order", "date");
+  url.searchParams.set("type", "video");
+  url.searchParams.set("maxResults", String(MAX_RESULTS_PER_PAGE));
+  if (pageToken) url.searchParams.set("pageToken", pageToken);
+
+  const res = await fetch(url.toString());
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  if (!Array.isArray(data.items)) {
+    throw new Error("No videos found.");
+  }
+  return data;
+}
+
+async function fetchChannelVideos() {
+  /** @type {any[]} */
+  let allItems = [];
+  let nextPageToken = "";
+  let pageCount = 0;
+
+  do {
+    const data = await fetchChannelVideosPage(nextPageToken);
+    allItems = [...allItems, ...(data.items || [])];
+    nextPageToken = data.nextPageToken || "";
+    pageCount += 1;
+  } while (nextPageToken && pageCount < MAX_PAGINATION_PAGES);
+
+  if (allItems.length === 0) {
+    throw new Error("No videos found.");
+  }
+
+  return allItems.map(item => ({
+    id:           item.id?.videoId || item.id,
+    youtubeId:    item.id?.videoId || item.id,
+    title:        item.snippet?.title || "Untitled video",
+    desc:         item.snippet?.description || "",
+    year:         item.snippet?.publishedAt ? new Date(item.snippet.publishedAt).getFullYear().toString() : "",
+    cat:          "Video",
+    thumb:        item.snippet?.thumbnails?.high?.url || `https://img.youtube.com/vi/${item.id.videoId}/hqdefault.jpg`,
+  }));
+}
+
+
+// ── Photography grid ───────────────────────────────────────────────────────────
+const CATEGORIES = ["All", "Weddings", "Events", "Music", "Portraits", "Behind the Scenes"];
+
+const WORK = [
+  // Weddings
+  { id: 1,  cat: "Weddings",           title: "Sarah & James",         sub: "Nairobi, 2024",      img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80" },
+  { id: 2,  cat: "Weddings",           title: "Emily & Michael",        sub: "Karen, 2024",         img: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=800&q=80" },
+  { id: 3,  cat: "Weddings",           title: "Garden Ceremony",        sub: "Muthaiga, 2024",      img: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&q=80" },
+  { id: 4,  cat: "Weddings",           title: "Rooftop Vows",           sub: "Nairobi CBD, 2023",   img: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&q=80" },
+  { id: 5,  cat: "Weddings",           title: "Outdoor Celebration",    sub: "Naivasha, 2024",      img: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80" },
+  { id: 6,  cat: "Weddings",           title: "Sunset Reception",       sub: "Lake Elementaita, 2024", img: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80" },
+  { id: 7,  cat: "Weddings",           title: "Chapel Wedding",         sub: "Westlands, 2023",     img: "https://images.unsplash.com/photo-1520854221256-17d83e3f0ebb?w=800&q=80" },
+  // Events
+  { id: 8,  cat: "Events",             title: "Corporate Gala",         sub: "KICC, 2024",          img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80" },
+  { id: 9,  cat: "Events",             title: "Awards Night",           sub: "Hilton, 2023",        img: "https://images.unsplash.com/photo-1531058020387-3be344556be6?w=800&q=80" },
+  { id: 10, cat: "Events",             title: "Product Launch",         sub: "Serena, 2024",        img: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80" },
+  { id: 11, cat: "Events",             title: "Fashion Show",           sub: "Nairobi, 2024",       img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80" },
+  { id: 12, cat: "Events",             title: "Conference Summit",      sub: "Radisson, 2023",      img: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&q=80" },
+  { id: 13, cat: "Events",             title: "Charity Gala",           sub: "Windsor, 2024",       img: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&q=80" },
+  // Music
+  { id: 14, cat: "Music",              title: "Live Concert",           sub: "Carnivore, 2024",     img: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=800&q=80" },
+  { id: 15, cat: "Music",              title: "Music Festival",         sub: "Uhuru Gardens, 2023", img: "https://images.unsplash.com/photo-1501386761578-eaa54b2cf648?w=800&q=80" },
+  { id: 16, cat: "Music",              title: "Studio Session",         sub: "Private Studio, 2024",img: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&q=80" },
+  { id: 17, cat: "Music",              title: "Live Performance",       sub: "Alchemist, 2024",     img: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80" },
+  { id: 18, cat: "Music",              title: "DJ & Crowd",             sub: "Afro Nation KE, 2023",img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80" },
+  { id: 19, cat: "Music",              title: "Album Launch",           sub: "KICC, 2024",          img: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=800&q=80" },
+  // Portraits
+  { id: 20, cat: "Portraits",          title: "Executive Portraits",    sub: "Studio, 2024",        img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80" },
+  { id: 21, cat: "Portraits",          title: "Artist Lookbook",        sub: "Studio, 2023",        img: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=800&q=80" },
+  { id: 22, cat: "Portraits",          title: "Brand Campaign",         sub: "Outdoor, 2024",       img: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&q=80" },
+  { id: 23, cat: "Portraits",          title: "Professional Headshots", sub: "Studio, 2024",        img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=800&q=80" },
+  { id: 24, cat: "Portraits",          title: "Creative Editorial",     sub: "Location, 2023",      img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80" },
+  // Behind the Scenes
+  { id: 25, cat: "Behind the Scenes",  title: "On Set — Wedding Film",  sub: "2024",                img: "https://images.unsplash.com/photo-1554048612-b6a482bc67e5?w=800&q=80" },
+  { id: 26, cat: "Behind the Scenes",  title: "Equipment Setup",        sub: "2024",                img: "https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?w=800&q=80" },
+  { id: 27, cat: "Behind the Scenes",  title: "Drone Operations",       sub: "2023",                img: "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=800&q=80" },
+];
+
+export default function Portfolio() {
+  const [activeTab,     setActiveTab]     = useState("photos");
+  const [activeFilter,  setActiveFilter]  = useState("All");
+  const [lightbox,      setLightbox]      = useState(/** @type {any} */ (null));
+  const [playingVideo,  setPlayingVideo]  = useState(/** @type {number | null} */ (null));
+  const [videos,        setVideos]        = useState(/** @type {any[]} */ ([]));
+  const [videosLoading, setVideosLoading] = useState(false);
+  const [videosError,   setVideosError]   = useState("");
+  const [liveData,      setLiveData]      = useState(false); // true when fetched from YouTube API
+  const [visibleCount,  setVisibleCount]  = useState(6);
+  const [searchQuery,   setSearchQuery]   = useState("");
+
+  // SEO Meta Tags
+  useSeoMetaTags({
+    title: "Portfolio | Wise Media Production - Photography & Videography Eldoret",
+    description: "View our portfolio of professional photography and videography work. Featuring weddings, events, music videos, and corporate content from Eldoret, Kenya.",
+    keywords: "portfolio, photography eldoret, videography portfolio, wedding photography portfolio, event videography, music video portfolio, wise media production",
+    url: "https://wisemediaproduction.com/portfolio",
+    image: "https://media.base44.com/images/public/69d7f244c611720937580e69/9608a1dea_imgi_2_511022909_770830232071173_7690403344677507773_n.png",
+    type: "website"
+  });
+  useEffect(() => {
+    if (activeTab === "videos" && !liveData && HAS_API_KEY) {
+      setVideosLoading(true);
+      setVideosError("");
+      fetchChannelVideos()
+        .then(data => {
+          if (data.length > 0) { setVideos(data); setLiveData(true); }
+        })
+        .catch(err => {
+          console.warn("[Wise Media] YouTube API fetch failed:", err.message);
+          setVideosError(err.message || "Unable to load videos.");
+          setLiveData(false);
+        })
+        .finally(() => setVideosLoading(false));
+    }
+  }, [activeTab, liveData, HAS_API_KEY]);
+
+  useEffect(() => {
+    if (visibleCount > videos.length) {
+      setVisibleCount(Math.min(6, videos.length));
+    }
+  }, [videos.length, visibleCount]);
+
+  useEffect(() => {
+    setVisibleCount(6);
+  }, [searchQuery]);
+
+  const filteredPhotos = activeFilter === "All"
+    ? WORK
+    : WORK.filter(w => w.cat === activeFilter);
+
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const allVideoMatches = normalizedSearchQuery.length > 0
+    ? videos.filter(video =>
+        video.title.toLowerCase().includes(normalizedSearchQuery) ||
+        video.desc.toLowerCase().includes(normalizedSearchQuery)
+      )
+    : videos;
+  const visibleVideos = allVideoMatches.slice(0, visibleCount);
+
+  const formatPublishDate = /** @param {string | null} publishedAt */ (publishedAt) => {
+    if (!publishedAt) return null;
+    const date = new Date(publishedAt);
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
+  };
+
+  return (
+    <div className="bg-[#0d1a0f] min-h-screen">
+      {/* PAGE HEADER */}
+      <div className="pt-36 pb-12 px-6 text-center">
+        <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Our Work</span>
+        <h1 className="font-playfair text-6xl md:text-8xl text-cream italic mt-4">Portfolio</h1>
+        <p className="font-source text-cream/50 mt-6 max-w-xl mx-auto leading-relaxed">
+          A curated collection of our finest visual work — each frame a testament to craftsmanship and passion.
+        </p>
+      </div>
+
+      {/* TAB SWITCHER */}
+      <div className="flex justify-center mb-10 px-6">
+        <div className="flex border border-white/10 overflow-hidden">
+          <button
+            onClick={() => { setActiveTab("photos"); setActiveFilter("All"); }}
+            className={`flex items-center gap-2 px-8 py-3 font-source text-xs tracking-[0.2em] uppercase transition-colors ${
+              activeTab === "photos" ? "bg-red-600 text-white" : "text-cream/50 hover:text-cream"
+            }`}
+          >
+            <Grid className="w-3.5 h-3.5" /> Photography
+          </button>
+          <button
+            onClick={() => { setActiveTab("videos"); setPlayingVideo(null); setVisibleCount(6); }}
+            className={`flex items-center gap-2 px-8 py-3 font-source text-xs tracking-[0.2em] uppercase transition-colors border-l border-white/10 ${
+              activeTab === "videos" ? "bg-red-600 text-white" : "text-cream/50 hover:text-cream"
+            }`}
+          >
+            <Film className="w-3.5 h-3.5" /> Video Films
+          </button>
+        </div>
+      </div>
+
+      {/* ── PHOTOGRAPHY TAB ─────────────────────────────────────────────────── */}
+      {activeTab === "photos" && (
+        <>
+          {/* Category Filters */}
+          <div className="flex justify-center gap-3 flex-wrap px-6 mb-12">
+            {CATEGORIES.map(c => (
+              <button
+                key={c}
+                onClick={() => setActiveFilter(c)}
+                className={`font-source text-xs font-bold tracking-[0.2em] uppercase px-6 py-2.5 border transition-colors duration-200 ${
+                  activeFilter === c
+                    ? "bg-red-600 border-red-600 text-white"
+                    : "border-white/15 text-cream/50 hover:border-cream/40 hover:text-cream"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+
+          {/* Masonry Grid */}
+          <div className="max-w-7xl mx-auto px-4 pb-24">
+            {/* Counter */}
+            <p className="font-source text-cream/30 text-xs tracking-widest uppercase mb-6 text-right">
+              {filteredPhotos.length} {filteredPhotos.length === 1 ? "image" : "images"}
+            </p>
+            <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-1 space-y-1">
+              {filteredPhotos.map(item => (
+                <div
+                  key={item.id}
+                  className="relative group cursor-pointer overflow-hidden break-inside-avoid mb-1"
+                  onClick={() => setLightbox(item)}
+                >
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0d1a0f]/95 to-transparent p-5">
+                    <p className="text-red-500 font-source text-xs tracking-[0.2em] uppercase">{item.cat}</p>
+                    <p className="font-playfair text-cream italic text-lg mt-1">{item.title}</p>
+                    <p className="font-source text-cream/50 text-xs mt-1">{item.sub}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ── VIDEO TAB ────────────────────────────────────────────────────────── */}
+      {activeTab === "videos" && (
+        <div className="max-w-7xl mx-auto px-4 pb-24">
+          {/* YouTube Channel Banner */}
+          <div className="mb-10 border border-red-600/30 bg-red-600/5 px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Youtube className="w-6 h-6 text-red-500 flex-shrink-0" />
+              <div>
+                <p className="font-source font-bold text-cream text-sm">Wise Media Production on YouTube</p>
+                <p className="font-source text-cream/40 text-xs mt-0.5">
+                  {liveData ? "Live from our YouTube channel" : "Subscribe for the latest films, highlights & behind-the-scenes content"}
+                </p>
+              </div>
+            </div>
+            <a
+              href={`https://www.youtube.com/channel/${CHANNEL_ID}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.15em] uppercase px-6 py-3 transition-colors flex-shrink-0"
+            >
+              <Youtube className="w-4 h-4" /> Visit Channel
+            </a>
+          </div>
+
+          {/* Loading indicator */}
+          {videosLoading && (
+            <div className="space-y-8 py-8">
+              <div className="flex items-center justify-between text-cream/50 text-sm uppercase tracking-[0.18em]">
+                <span>Loading latest videos…</span>
+                <span>Loading all available channel content</span>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="overflow-hidden rounded-[2rem] bg-[#08130f] shadow-xl shadow-black/10">
+                    <div className="h-52 bg-[#12221a]" />
+                    <div className="space-y-3 p-4 animate-pulse">
+                      <div className="h-4 w-3/5 rounded-full bg-[#1d2b24]" />
+                      <div className="h-3 w-full rounded-full bg-[#1d2b24]" />
+                      <div className="h-3 w-4/5 rounded-full bg-[#1d2b24]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(videosError || !HAS_API_KEY) && !videosLoading && (
+            <div className="mb-6 rounded-lg border border-red-600/30 bg-red-600/5 px-5 py-4 text-sm">
+              <p className="font-semibold text-white">We couldn’t load the latest videos.</p>
+              <p className="mt-2 text-cream/80">
+                {videosError
+                  ? "This may be a network issue, a temporary service problem, or an internal error. Please try again later."
+                  : "The video service isn’t set up yet."}
+              </p>
+              {!HAS_API_KEY && (
+                <p className="mt-2 text-cream/60">
+                  This site needs a YouTube API key to show videos. Add <span className="font-mono bg-white/10 px-1 py-0.5 rounded">VITE_YOUTUBE_API_KEY</span> to your <span className="font-mono bg-white/10 px-1 py-0.5 rounded">.env</span> file.
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <label htmlFor="video-search" className="sr-only">Search videos</label>
+            <input
+              id="video-search"
+              type="search"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search all videos..."
+              className="w-full rounded-full border border-white/10 bg-[#08120e] px-5 py-3 text-sm text-cream placeholder:text-cream/40 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 sm:max-w-md"
+            />
+            <p className="text-cream/50 text-sm uppercase tracking-[0.18em]">
+              {normalizedSearchQuery.length > 0 ? `${allVideoMatches.length} matching videos` : `Showing ${Math.min(visibleCount, videos.length)} of ${videos.length} videos`}
+            </p>
+          </div>
+
+          {/* Video Grid */}
+          {!videosLoading && (
+            <>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {visibleVideos.map(video => (
+                  <div key={video.id} className="group">
+                    {/* Thumbnail / Embed */}
+                    <div className="relative overflow-hidden bg-black aspect-video">
+                      {playingVideo === video.id ? (
+                        <iframe
+                          className="w-full h-full"
+                          src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
+                          title={video.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <>
+                          <img
+                            src={video.thumb || `https://img.youtube.com/vi/${video.youtubeId}/maxresdefault.jpg`}
+                            alt={video.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                            onError={e => {
+                              const target = /** @type {HTMLImageElement} */ (e.target);
+                              target.src = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
+                            }}
+                            loading="lazy"
+                          />
+                          <div className="absolute inset-0 bg-[#0d1a0f]/40 group-hover:bg-[#0d1a0f]/20 transition-colors" />
+                          <button
+                            onClick={() => setPlayingVideo(video.id)}
+                            className="absolute inset-0 flex items-center justify-center"
+                            aria-label={`Play ${video.title}`}
+                          >
+                            <div className="w-16 h-16 bg-red-600/90 hover:bg-red-600 flex items-center justify-center rounded-full transition-all group-hover:scale-110 shadow-lg shadow-red-900/40">
+                              <Play className="w-6 h-6 text-white ml-1" fill="white" />
+                            </div>
+                          </button>
+                          <div className="absolute top-3 left-3">
+                            <span className="font-source text-xs font-bold tracking-widest uppercase bg-red-600/80 text-white px-3 py-1">
+                              {video.cat}
+                            </span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Info */}
+                    <div className="mt-4 px-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-playfair italic text-cream text-lg leading-snug">{video.title}</h3>
+                        <span className="font-source text-cream/30 text-xs flex-shrink-0 mt-1">{video.year}</span>
+                      </div>
+                      {video.desc && (
+                        <p className="font-source text-cream/40 text-sm mt-2 leading-relaxed line-clamp-2">{video.desc}</p>
+                      )}
+                      <div className="mt-3 flex items-center gap-4">
+                        <button
+                          onClick={() => setPlayingVideo(playingVideo === video.id ? null : video.id)}
+                          className="flex items-center gap-2 text-red-500 hover:text-red-400 font-source text-xs tracking-widest uppercase transition-colors"
+                        >
+                          <Youtube className="w-3.5 h-3.5" />
+                          {playingVideo === video.id ? "Close" : "Watch Film"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {allVideoMatches.length > visibleCount && (
+                <div className="mt-10 flex flex-col items-center gap-4">
+                  <button
+                    onClick={() => setVisibleCount(prev => Math.min(prev + 6, allVideoMatches.length))}
+                    className="inline-flex items-center justify-center rounded-full border border-red-600 bg-red-600 px-8 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-red-700"
+                  >
+                    Load More
+                  </button>
+                  <p className="font-source text-cream/50 text-xs uppercase tracking-[0.25em]">
+                    Showing {Math.min(visibleCount, allVideoMatches.length)} of {allVideoMatches.length} videos
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* PHOTO LIGHTBOX */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-6"
+          onClick={() => setLightbox(null)}
+        >
+          <div className="relative max-w-4xl w-full" onClick={e => e.stopPropagation()}>
+            <button
+              onClick={() => setLightbox(null)}
+              className="absolute -top-12 right-0 text-cream/50 hover:text-cream transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-7 h-7" />
+            </button>
+            <img src={lightbox.img} alt={lightbox.title} className="w-full" />
+            <div className="mt-5 flex items-center justify-between">
+              <div>
+                <p className="text-red-500 font-source text-xs tracking-widest uppercase">{lightbox.cat}</p>
+                <p className="font-playfair italic text-cream text-2xl mt-1">{lightbox.title}</p>
+              </div>
+              <p className="font-source text-cream/40 text-sm">{lightbox.sub}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

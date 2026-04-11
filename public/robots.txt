@@ -1,0 +1,31 @@
+# Wise Media Production - robots.txt
+# Allows search engines to crawl the website efficiently
+
+# Allow all bots
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /*.json$
+Disallow: /*?*
+Allow: /?_escaped_fragment_=
+
+# Respect crawl delay
+Crawl-delay: 1
+
+# Specific rules for Googlebot
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+# Block bad bots
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+# Sitemap location
+Sitemap: https://wisemediaproduction.com/sitemap.xml
