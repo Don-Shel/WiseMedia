@@ -32,12 +32,9 @@ export default function Layout() {
       <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-[#0d1a0f]/95 backdrop-blur-md border-b border-white/5" : "bg-transparent"}`}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
           {/* LOGO */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <img
-              src="https://media.base44.com/images/public/69d7f244c611720937580e69/9608a1dea_imgi_2_511022909_770830232071173_7690403344677507773_n.png"
-              alt="Wise Media Production"
-              className="h-12 w-auto brightness-0 invert"
-            />
+          <Link to="/" className="flex items-center gap-2 group">
+            <span className="bg-black text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">WISE</span>
+            <span className="bg-red-600 text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">MEDIA</span>
           </Link>
 
           {/* DESKTOP NAV */}
@@ -121,11 +118,10 @@ export default function Layout() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-4 gap-12 mb-12">
             <div className="md:col-span-2">
-              <img
-                src="https://media.base44.com/images/public/69d7f244c611720937580e69/9608a1dea_imgi_2_511022909_770830232071173_7690403344677507773_n.png"
-                alt="Wise Media Production"
-                className="h-16 w-auto brightness-0 invert mb-5"
-              />
+              <div className="flex items-center gap-2 mb-5">
+                <span className="bg-black text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">WISE</span>
+                <span className="bg-red-600 text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">MEDIA</span>
+              </div>
               <p className="text-cream/50 text-sm leading-relaxed max-w-xs font-source">
                 Capturing life's most significant moments with cinematic artistry and unwavering professional excellence.
               </p>
