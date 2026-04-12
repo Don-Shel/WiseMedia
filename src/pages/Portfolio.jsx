@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Play, Youtube, Grid, Film, Loader2 } from "lucide-react";
+import { X, Play, Youtube, Grid, Film, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
 
 // ── YouTube config ────────────────────────────────────────────────────────────
@@ -153,6 +153,9 @@ export default function Portfolio() {
     ? WORK
     : WORK.filter(w => w.cat === activeFilter);
 
+  const currentLightboxIndex = lightbox ? filteredPhotos.findIndex(photo => photo.id === lightbox.id) : -1;
+  const lightboxPhoto = currentLightboxIndex >= 0 ? filteredPhotos[currentLightboxIndex] : lightbox;
+
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const allVideoMatches = normalizedSearchQuery.length > 0
     ? videos.filter(video =>
@@ -172,6 +175,18 @@ export default function Portfolio() {
       hour: "2-digit",
       minute: "2-digit",
     }).format(date);
+  };
+
+  const showPreviousPhoto = () => {
+    if (currentLightboxIndex < 0 || filteredPhotos.length === 0) return;
+    const prevIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+    setLightbox(filteredPhotos[prevIndex]);
+  };
+
+  const showNextPhoto = () => {
+    if (currentLightboxIndex < 0 || filteredPhotos.length === 0) return;
+    const nextIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
+    setLightbox(filteredPhotos[nextIndex]);
   };
 
   return (
@@ -424,26 +439,83 @@ export default function Portfolio() {
       )}
 
       {/* PHOTO LIGHTBOX */}
-      {lightbox && (
+      {lightbox && lightboxPhoto && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 md:p-10"
           onClick={() => setLightbox(null)}
         >
-          <div className="relative max-w-4xl w-full" onClick={e => e.stopPropagation()}>
+          <div
+            className="relative max-w-5xl w-full max-h-[calc(100vh-80px)] overflow-hidden rounded-[2.5rem] bg-[#0b1410]/90 shadow-2xl shadow-black/80"
+            onClick={e => e.stopPropagation()}
+          >
             <button
               onClick={() => setLightbox(null)}
-              className="absolute -top-12 right-0 text-cream/50 hover:text-cream transition-colors"
+              className="absolute top-4 right-4 z-30 text-cream/50 hover:text-cream transition-colors"
               aria-label="Close"
             >
               <X className="w-7 h-7" />
             </button>
-            <img src={lightbox.img} alt={lightbox.title} className="w-full" />
-            <div className="mt-5 flex items-center justify-between">
-              <div>
-                <p className="text-red-500 font-source text-xs tracking-widest uppercase">{lightbox.cat}</p>
-                <p className="font-playfair italic text-cream text-2xl mt-1">{lightbox.title}</p>
+
+            <div className="flex flex-col items-center gap-6 md:gap-10 py-6 md:py-10 px-4 md:px-6 lg:px-10">
+              <div className="relative w-full max-w-4xl mx-auto">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] bg-[#08130f]">
+                  <img
+                    src={lightboxPhoto.img}
+                    alt={lightboxPhoto.title}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                </div>
+
+                {filteredPhotos.length > 1 && (
+                  <>
+                    <button
+                      onClick={showPreviousPhoto}
+                      className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-4 text-white shadow-lg shadow-black/40 hover:bg-black/70 transition"
+                      aria-label="Previous photo"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button
+                      onClick={showNextPhoto}
+                      className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-4 text-white shadow-lg shadow-black/40 hover:bg-black/70 transition"
+                      aria-label="Next photo"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+                  </>
+                )}
+
+                <div className="absolute left-1/2 bottom-[1rem] md:bottom-[1.5rem] z-20 w-[calc(100%-2rem)] md:w-[calc(100%-3rem)] -translate-x-1/2 rounded-[2rem] border border-white/10 bg-[#0d1a0f]/95 p-4 md:p-6 shadow-2xl shadow-black/60 backdrop-blur-sm">
+                  <p className="text-red-500 font-source text-xs tracking-widest uppercase">{lightboxPhoto.cat}</p>
+                  <h2 className="font-playfair italic text-xl md:text-2xl lg:text-3xl text-cream mt-2">{lightboxPhoto.title}</h2>
+                  <p className="mt-3 text-cream/60 text-sm leading-relaxed">
+                    Captured on location at {lightboxPhoto.sub}. Experience our cinematic approach to {lightboxPhoto.cat.toLowerCase()} imagery.
+                  </p>
+                </div>
               </div>
-              <p className="font-source text-cream/40 text-sm">{lightbox.sub}</p>
+
+              <div className="w-full overflow-x-auto pb-2">
+                <div className="flex gap-2 md:gap-3 min-w-max px-2">
+                  {filteredPhotos.map(item => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setLightbox(item)}
+                      className={`relative flex-shrink-0 rounded-3xl overflow-hidden border transition-all duration-200 ${item.id === lightboxPhoto.id ? "border-red-600 ring-2 ring-red-600/40" : "border-white/10 hover:border-red-600"}`}
+                    >
+                      <img
+                        src={item.img}
+                        alt={item.title}
+                        className="h-20 w-20 md:h-24 md:w-24 object-cover"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2 py-1">
+                        <p className="text-[10px] text-white uppercase tracking-[0.2em]">{item.cat}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

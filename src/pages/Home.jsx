@@ -114,10 +114,20 @@ export default function Home() {
         </div>
 
         {/* Prev / Next */}
-        <button onClick={prev} className="absolute left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 hover:bg-cream/20 border border-cream/20 flex items-center justify-center transition-colors">
+        <button
+type="button"
+onClick={prev}
+onMouseDown={e => e.preventDefault()}
+className="absolute left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 hover:bg-cream/20 border border-cream/20 flex items-center justify-center transition-colors"
+        >
           <ChevronLeft className="w-5 h-5 text-cream" />
         </button>
-        <button onClick={next} className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 hover:bg-cream/20 border border-cream/20 flex items-center justify-center transition-colors">
+        <button
+type="button"
+onClick={next}
+onMouseDown={e => e.preventDefault()}
+className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 hover:bg-cream/20 border border-cream/20 flex items-center justify-center transition-colors"
+        >
           <ChevronRight className="w-5 h-5 text-cream" />
         </button>
 
@@ -131,6 +141,8 @@ export default function Home() {
             {HERO_SLIDES.map((_, i) => (
               <button
                 key={i}
+                type="button"
+                onMouseDown={e => e.preventDefault()}
                 onClick={() => setSlide(i)}
                 className={`h-px transition-all duration-300 ${i === slide ? "w-12 bg-red-500" : "w-5 bg-cream/30"}`}
               />

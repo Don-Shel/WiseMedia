@@ -56,10 +56,17 @@ export const useSeoMetaTags = (config) => {
     if (schema) {
       updateStructuredData(schema);
     }
-
-    // Scroll to top on page change
-    window.scrollTo(0, 0);
-  }, [config]);
+  }, [
+    config?.title,
+    config?.description,
+    config?.keywords,
+    config?.url,
+    config?.image,
+    config?.type,
+    config?.author,
+    config?.robots,
+    config?.schema
+  ]);
 };
 
 /**
