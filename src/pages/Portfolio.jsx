@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Play, Youtube, Grid, Film, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
+import { decodeHtmlEntities } from "@/utils/html-entities";
 
 // ── YouTube config ────────────────────────────────────────────────────────────
 // Set VITE_YOUTUBE_CHANNEL_ID and VITE_YOUTUBE_API_KEY in your .env file.
@@ -54,8 +55,8 @@ async function fetchChannelVideos() {
   return allItems.map(item => ({
     id:           item.id?.videoId || item.id,
     youtubeId:    item.id?.videoId || item.id,
-    title:        item.snippet?.title || "Untitled video",
-    desc:         item.snippet?.description || "",
+    title:        decodeHtmlEntities(item.snippet?.title || "Untitled video"),
+    desc:         decodeHtmlEntities(item.snippet?.description || ""),
     year:         item.snippet?.publishedAt ? new Date(item.snippet.publishedAt).getFullYear().toString() : "",
     cat:          "Video",
     thumb:        item.snippet?.thumbnails?.high?.url || `https://img.youtube.com/vi/${item.id.videoId}/hqdefault.jpg`,
