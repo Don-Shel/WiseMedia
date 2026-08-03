@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
+import { SERVICE_PREVIEWS } from "@/lib/service-data";
 
 const HERO_SLIDES = [
   {
@@ -36,12 +37,6 @@ const FEATURED = [
   { title: "Sarah & James — Wedding", cat: "Weddings", img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&q=80" },
   { title: "Album Launch Concert", cat: "Music", img: "https://images.unsplash.com/photo-1501386761578-eaa54b2cf648?w=600&q=80" },
   { title: "Garden Ceremony", cat: "Weddings", img: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&q=80" },
-];
-
-const SERVICES_PREVIEW = [
-  { title: "Event Coverage", desc: "Cinematic coverage of corporate galas, product launches, and cultural events.", img: "https://images.unsplash.com/photo-1531058020387-3be344556be6?w=600&q=80" },
-  { title: "Wedding Films", desc: "Timeless visual storytelling for your most cherished day.", img: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80" },
-  { title: "Music Visuals", desc: "Electric performance coverage that captures energy and artistry.", img: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" },
 ];
 
 export default function Home() {
@@ -100,7 +95,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center bg-cream border border-yellow/30 text-[#fffff] font-source font-bold text-xs tracking-[0.2em] uppercase px-8 py-4 hover:bg-red-600 hover:text-white transition-colors duration-300"
+              className="inline-flex items-center justify-center bg-cream border border-yellow/30 text-[#fffff] font-source font-bold text-xs tracking-[0.2em] uppercase px-8 py-4 hover:bg-red-600 hover:text-white transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
             >
               Book a Session
             </Link>
@@ -215,8 +210,12 @@ className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 
             </Link>
           </div>
           <div className="grid md:grid-cols-3 gap-1">
-            {SERVICES_PREVIEW.map((s, i) => (
-              <div key={i} className="relative group overflow-hidden h-[420px]">
+            {SERVICE_PREVIEWS.map((s, i) => (
+              <Link
+                key={s.slug}
+                to={`/services/${s.slug}`}
+                className="relative group overflow-hidden h-[420px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+              >
                 <img
                   src={s.img}
                   alt={s.title}
@@ -224,11 +223,11 @@ className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0d1a0f] via-[#0d1a0f]/40 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-8">
-                  <span className="text-red-500 text-xs font-source tracking-[0.2em] uppercase">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-red-500 text-xs font-source tracking-[0.2em] uppercase">{s.num}</span>
                   <h3 className="font-playfair text-2xl text-cream mt-2 mb-3">{s.title}</h3>
                   <p className="font-source text-cream/50 text-sm leading-relaxed">{s.desc}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -315,7 +314,7 @@ className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-cream/10 
           </p>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.2em] uppercase px-10 py-5 transition-colors duration-300"
+            className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.2em] uppercase px-10 py-5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
           >
             Start Your Project <ArrowRight className="w-4 h-4" />
           </Link>

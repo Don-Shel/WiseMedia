@@ -184,9 +184,26 @@ export default function Contact() {
             <div className="h-full flex flex-col items-center justify-center text-center py-16">
               <CheckCircle className="w-16 h-16 text-red-500 mb-6" />
               <h3 className="font-playfair text-3xl italic text-cream mb-4">Message Received</h3>
-              <p className="font-source text-cream/50 leading-relaxed max-w-sm">
+              <p className="font-source text-cream/50 leading-relaxed max-w-sm mx-auto mb-8">
                 Thank you for reaching out. Our team will review your project brief and get back to you within 24 hours. #Keepitwise
               </p>
+              <div className="max-w-xl w-full text-left bg-[#08130f] border border-white/10 rounded-3xl p-6 mb-8">
+                <p className="font-source text-xs text-red-500 tracking-[0.2em] uppercase mb-3">Submission Summary</p>
+                <dl className="space-y-4 text-sm">
+                  <div>
+                    <dt className="font-source text-cream/50 uppercase tracking-[0.2em] text-[11px]">Project Date</dt>
+                    <dd className="font-source text-cream mt-1">{formData.date || "Not specified"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-source text-cream/50 uppercase tracking-[0.2em] text-[11px]">Selected Services</dt>
+                    <dd className="font-source text-cream mt-1">{formData.services.length > 0 ? formData.services.join(", ") : "None selected"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-source text-cream/50 uppercase tracking-[0.2em] text-[11px]">Message</dt>
+                    <dd className="font-source text-cream mt-1 whitespace-pre-line">{formData.message || "No message provided."}</dd>
+                  </div>
+                </dl>
+              </div>
               <button
                 onClick={() => { setSubmitted(false); setFormData({ firstName: "", lastName: "", email: "", phone: "", date: "", message: "", services: [] }); }}
                 className="mt-8 font-source text-xs text-red-500 tracking-widest uppercase border-b border-red-600 pb-0.5 hover:text-red-400 transition-colors"
