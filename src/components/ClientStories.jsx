@@ -1,0 +1,12 @@
+import { Link } from "react-router-dom";
+import { ArrowRight, Star } from "lucide-react";
+
+const STORIES = [
+  { name: "Amara Okonkwo", role: "Bride, 2024", quote: "Wise Media didn’t just capture our wedding — they captured our entire love story. Every frame is a work of art.", image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=120&q=80" },
+  { name: "David Mwangi", role: "Event Director, Standard Group", quote: "Their team was unobtrusive yet captured every key moment of our annual gala perfectly. The final film exceeded all expectations.", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80" },
+  { name: "Zara Kamau", role: "Recording Artist", quote: "The concert coverage they did for my album launch was phenomenal. They understand music and how to translate it visually.", image: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=120&q=80" },
+];
+
+export default function ClientStories() {
+  return <section className="px-6 py-16 sm:px-10 sm:py-20 lg:px-16"><div className="mx-auto max-w-[1440px]"><div className="mb-8 flex items-end justify-between gap-5"><div><span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d4392a]">Client love</span><h2 className="mt-3 font-playfair text-4xl text-[#e8dcc8] sm:text-5xl">Kind words, lasting memories.</h2></div><Link to="/testimonials" className="hidden items-center gap-2 text-sm text-[#e8dcc8]/65 transition hover:text-[#d4392a] sm:inline-flex">More client stories <ArrowRight className="size-4" /></Link></div><div className="grid gap-4 md:grid-cols-3">{STORIES.map(story => <article key={story.name} className="rounded-2xl border border-[#e8dcc8]/10 bg-[#0a140b] p-5 sm:p-6"><div className="flex gap-1" aria-label="5 out of 5 stars">{Array.from({ length: 5 }, (_, i) => <Star key={i} className="size-3.5 fill-[#d4392a] text-[#d4392a]" />)}</div><blockquote className="mt-4 min-h-24 text-sm leading-6 text-[#e8dcc8]/75">&ldquo;{story.quote}&rdquo;</blockquote><div className="mt-5 flex items-center gap-3 border-t border-[#e8dcc8]/10 pt-4"><img src={story.image} alt={story.name} loading="lazy" className="size-10 rounded-full object-cover" /><div><p className="text-sm font-semibold text-[#e8dcc8]">{story.name}</p><p className="mt-0.5 text-xs text-[#e8dcc8]/55">{story.role}</p></div></div></article>)}</div><Link to="/testimonials" className="mt-6 inline-flex items-center gap-2 text-sm text-[#e8dcc8]/70 sm:hidden">More client stories <ArrowRight className="size-4" /></Link></div></section>;
+}

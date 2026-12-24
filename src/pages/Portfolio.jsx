@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
-import { X, Play, Youtube, Grid, Film, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Play, Youtube, Grid, Film, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
 import { decodeHtmlEntities } from "@/utils/html-entities";
+import { reels } from "@/lib/cms-content";
+import { getSafeExternalUrl, getTikTokEmbedSource } from "@/lib/media-embeds";
 
 // ── YouTube config ────────────────────────────────────────────────────────────
 // Set VITE_YOUTUBE_CHANNEL_ID and VITE_YOUTUBE_API_KEY in your .env file.
@@ -106,6 +108,8 @@ export default function Portfolio() {
   const [activeTab,     setActiveTab]     = useState("photos");
   const [activeFilter,  setActiveFilter]  = useState("All");
   const [lightbox,      setLightbox]      = useState(/** @type {any} */ (null));
+  const [reelLightbox,  setReelLightbox]  = useState(null);
+  const [reelEmbedFailed, setReelEmbedFailed] = useState(false);
   const [playingVideo,  setPlayingVideo]  = useState(/** @type {number | null} */ (null));
   const [videos,        setVideos]        = useState(/** @type {any[]} */ ([]));
   const [videosLoading, setVideosLoading] = useState(false);
@@ -190,6 +194,31 @@ export default function Portfolio() {
     setLightbox(filteredPhotos[nextIndex]);
   };
 
+  const currentReelIndex = reelLightbox ? reels.findIndex(reel => reel.slug === reelLightbox.slug) : -1;
+  const showReel = direction => {
+    if (currentReelIndex < 0 || reels.length === 0) return;
+    const offset = direction === "next" ? 1 : -1;
+    setReelEmbedFailed(false);
+    setReelLightbox(reels[(currentReelIndex + offset + reels.length) % reels.length]);
+  };
+
+  useEffect(() => {
+    if (!lightbox && !reelLightbox) return undefined;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = event => {
+      if (event.key === "Escape") { setLightbox(null); setReelLightbox(null); }
+      if (lightbox && event.key === "ArrowLeft") showPreviousPhoto();
+      if (lightbox && event.key === "ArrowRight") showNextPhoto();
+      if (reelLightbox && event.key === "ArrowLeft") showReel("previous");
+      if (reelLightbox && event.key === "ArrowRight") showReel("next");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightbox, reelLightbox, currentLightboxIndex, currentReelIndex]);
+
   return (
     <div className="min-h-screen bg-[#0d1a0f]">
       {/* PAGE HEADER */}
@@ -219,6 +248,14 @@ export default function Portfolio() {
             }`}
           >
             <Film className="w-3.5 h-3.5" /> Video Films
+          </button>
+          <button
+            onClick={() => { setActiveTab("reels"); setPlayingVideo(null); }}
+            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors sm:px-6 ${
+              activeTab === "reels" ? "bg-[#d4392a] text-white" : "text-[#e8dcc8]/60 hover:text-[#e8dcc8]"
+            }`}
+          >
+            <Play className="w-3.5 h-3.5" /> TikTok / Reels
           </button>
         </div>
       </div>
@@ -275,6 +312,33 @@ export default function Portfolio() {
             </div>
           </div>
         </>
+      )}
+
+      {activeTab === "reels" && (
+        <section className="mx-auto max-w-[1440px] px-6 pb-24 sm:px-10 lg:px-16" aria-label="TikTok and Instagram Reels">
+          {reels.length === 0 ? (
+            <div className="rounded-2xl border border-[#e8dcc8]/10 bg-[#0a140b] px-6 py-14 text-center sm:px-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#d4392a]">Vertical stories</p>
+              <h2 className="mt-3 font-playfair text-2xl text-[#e8dcc8]">Reels are coming soon</h2>
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[#e8dcc8]/60">Follow Wise Media Production for behind-the-scenes moments, wedding highlights, and event films.</p>
+              <a href="https://www.tiktok.com/@wisemediaproduction" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#d4392a] px-5 py-3 text-sm font-semibold text-white">Visit TikTok <ArrowRight className="size-4" /></a>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {reels.map(reel => (
+                <button key={reel.slug} type="button" onClick={() => { setReelEmbedFailed(false); setReelLightbox(reel); }} className="group text-left">
+                  <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-[#0a140b]">
+                    <img src={reel.poster} alt={reel.title} loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+                    <span className="absolute left-3 top-3 rounded-full bg-[#0d1a0f]/80 px-3 py-1.5 text-xs font-semibold text-[#e8dcc8]">{reel.platform}</span>
+                    <span className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-[#d4392a] text-white"><Play className="size-4 fill-current" /></span>
+                  </div>
+                  <span className="mt-3 block text-sm font-semibold text-[#e8dcc8]">{reel.title}</span>
+                  <span className="mt-1 block text-xs text-[#e8dcc8]/55">{reel.category}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
       {/* ── VIDEO TAB ────────────────────────────────────────────────────────── */}
@@ -439,6 +503,20 @@ export default function Portfolio() {
               )}
             </>
           )}
+        </div>
+      )}
+
+      {reelLightbox && (
+        <div role="dialog" aria-modal="true" aria-label={`${reelLightbox.title} reel`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setReelLightbox(null)}>
+          <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#e8dcc8]/10 bg-[#0d1a0f] md:flex-row" onClick={event => event.stopPropagation()}>
+            <button type="button" aria-label="Close reel" onClick={() => setReelLightbox(null)} className="absolute right-3 top-3 z-30 rounded-full bg-[#0d1a0f]/80 p-2 text-[#e8dcc8]"><X className="size-5" /></button>
+            <div className="flex h-[min(55vh,480px)] w-full min-h-0 items-center justify-center bg-black md:h-[82vh] md:flex-1">
+              {getTikTokEmbedSource(reelLightbox.postUrl) && !reelEmbedFailed ? (
+                <iframe src={getTikTokEmbedSource(reelLightbox.postUrl)} title={reelLightbox.title} onError={() => setReelEmbedFailed(true)} className="aspect-[9/16] h-full max-h-full w-auto max-w-full" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+              ) : <img src={reelLightbox.poster} alt={reelLightbox.title} className="aspect-[9/16] h-full max-h-full w-auto object-cover" />}
+            </div>
+            <div className="flex flex-col justify-center gap-4 overflow-y-auto p-6 md:w-80 md:p-8"><span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#d4392a]">{reelLightbox.platform} · {reelLightbox.category}</span><h2 className="font-playfair text-2xl text-[#e8dcc8]">{reelLightbox.title}</h2>{reelLightbox.description && <p className="text-sm leading-6 text-[#e8dcc8]/65">{reelLightbox.description}</p>}<p className="text-xs leading-5 text-[#e8dcc8]/45">If the embed is unavailable, use the poster or open the original post.</p>{getTikTokEmbedSource(reelLightbox.postUrl) && <button type="button" onClick={() => setReelEmbedFailed(!reelEmbedFailed)} className="w-fit text-sm font-semibold text-[#e8dcc8]/70 underline underline-offset-4 hover:text-[#e8dcc8]">{reelEmbedFailed ? "Retry embed" : "Use poster image"}</button>}<a href={getSafeExternalUrl(reelLightbox.postUrl) || "#"} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-2 rounded-full bg-[#d4392a] px-5 py-3 text-sm font-semibold text-white">Open on {reelLightbox.platform} <ArrowRight className="size-4" /></a><div className="mt-3 flex items-center gap-3"><button type="button" onClick={() => showReel("previous")} aria-label="Previous reel" className="rounded-full border border-[#e8dcc8]/20 p-2 text-[#e8dcc8]"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => showReel("next")} aria-label="Next reel" className="rounded-full border border-[#e8dcc8]/20 p-2 text-[#e8dcc8]"><ChevronRight className="size-4" /></button></div></div>
+          </div>
         </div>
       )}
 
