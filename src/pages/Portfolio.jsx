@@ -191,31 +191,31 @@ export default function Portfolio() {
   };
 
   return (
-    <div className="bg-[#0d1a0f] min-h-screen">
+    <div className="min-h-screen bg-[#0d1a0f]">
       {/* PAGE HEADER */}
-      <div className="pt-36 pb-12 px-6 text-center">
-        <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Our Work</span>
-        <h1 className="font-playfair text-6xl md:text-8xl text-cream italic mt-4">Portfolio</h1>
-        <p className="font-source text-cream/50 mt-6 max-w-xl mx-auto leading-relaxed">
+      <div className="mx-auto max-w-[1440px] px-6 pb-9 pt-14 text-left sm:px-10 sm:pt-20 lg:px-16">
+        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d4392a]">Our Work</span>
+        <h1 className="mt-3 font-playfair text-5xl font-medium text-[#e8dcc8] sm:text-6xl">Portfolio</h1>
+        <p className="mt-4 max-w-xl leading-7 text-[#e8dcc8]/60">
           A curated collection of our finest visual work — each frame a testament to craftsmanship and passion.
         </p>
       </div>
 
       {/* TAB SWITCHER */}
-      <div className="flex justify-center mb-10 px-6">
-        <div className="flex border border-white/10 overflow-hidden">
+      <div className="mx-auto mb-8 flex max-w-[1440px] justify-start px-6 sm:px-10 lg:px-16">
+        <div className="flex rounded-full border border-[#e8dcc8]/15 bg-[#0a140b] p-1">
           <button
             onClick={() => { setActiveTab("photos"); setActiveFilter("All"); }}
-            className={`flex items-center gap-2 px-8 py-3 font-source text-xs tracking-[0.2em] uppercase transition-colors ${
-              activeTab === "photos" ? "bg-red-600 text-white" : "text-cream/50 hover:text-cream"
+            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors sm:px-6 ${
+              activeTab === "photos" ? "bg-[#d4392a] text-white" : "text-[#e8dcc8]/60 hover:text-[#e8dcc8]"
             }`}
           >
             <Grid className="w-3.5 h-3.5" /> Photography
           </button>
           <button
             onClick={() => { setActiveTab("videos"); setPlayingVideo(null); setVisibleCount(6); }}
-            className={`flex items-center gap-2 px-8 py-3 font-source text-xs tracking-[0.2em] uppercase transition-colors border-l border-white/10 ${
-              activeTab === "videos" ? "bg-red-600 text-white" : "text-cream/50 hover:text-cream"
+            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors sm:px-6 ${
+              activeTab === "videos" ? "bg-[#d4392a] text-white" : "text-[#e8dcc8]/60 hover:text-[#e8dcc8]"
             }`}
           >
             <Film className="w-3.5 h-3.5" /> Video Films
@@ -227,15 +227,15 @@ export default function Portfolio() {
       {activeTab === "photos" && (
         <>
           {/* Category Filters */}
-          <div className="flex justify-center gap-3 flex-wrap px-6 mb-12">
+          <div className="mx-auto mb-8 flex max-w-[1440px] gap-2 overflow-x-auto px-6 pb-2 sm:px-10 lg:px-16">
             {CATEGORIES.map(c => (
               <button
                 key={c}
                 onClick={() => setActiveFilter(c)}
-                className={`font-source text-xs font-bold tracking-[0.2em] uppercase px-6 py-2.5 border transition-colors duration-200 ${
+                className={`shrink-0 rounded-full border px-5 py-2.5 text-sm transition-colors duration-200 ${
                   activeFilter === c
-                    ? "bg-red-600 border-red-600 text-white"
-                    : "border-white/15 text-cream/50 hover:border-cream/40 hover:text-cream"
+                    ? "border-[#d4392a] bg-[#d4392a] text-white"
+                    : "border-[#e8dcc8]/15 text-[#e8dcc8]/65 hover:border-[#e8dcc8]/40 hover:text-[#e8dcc8]"
                 }`}
               >
                 {c}
@@ -244,28 +244,31 @@ export default function Portfolio() {
           </div>
 
           {/* Masonry Grid */}
-          <div className="max-w-7xl mx-auto px-4 pb-24">
+<div className="mx-auto max-w-[1440px] px-6 pb-24 sm:px-10 lg:px-16">
             {/* Counter */}
             <p className="font-source text-cream/30 text-xs tracking-widest uppercase mb-6 text-right">
               {filteredPhotos.length} {filteredPhotos.length === 1 ? "image" : "images"}
             </p>
-            <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-1 space-y-1">
+            <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredPhotos.map(item => (
                 <div
                   key={item.id}
-                  className="relative group cursor-pointer overflow-hidden break-inside-avoid mb-1"
+                  className="group cursor-pointer overflow-hidden rounded-2xl"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setLightbox(item); } }}
                   onClick={() => setLightbox(item)}
                 >
                   <img
                     src={item.img}
                     alt={item.title}
-                    className="w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="aspect-[4/3] w-full rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     loading="lazy"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0d1a0f]/95 to-transparent p-5">
-                    <p className="text-red-500 font-source text-xs tracking-[0.2em] uppercase">{item.cat}</p>
-                    <p className="font-playfair text-cream italic text-lg mt-1">{item.title}</p>
-                    <p className="font-source text-cream/50 text-xs mt-1">{item.sub}</p>
+                  <div className="pt-3">
+                    <p className="text-xs font-medium text-[#d4392a]">{item.cat}</p>
+                    <p className="mt-1 font-semibold text-[#e8dcc8]">{item.title}</p>
+                    <p className="mt-1 text-sm text-[#e8dcc8]/55">{item.sub}</p>
                   </div>
                 </div>
               ))}
@@ -442,7 +445,10 @@ export default function Portfolio() {
       {/* PHOTO LIGHTBOX */}
       {lightbox && lightboxPhoto && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 md:p-10"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 md:p-10"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${lightboxPhoto.title} photo details`}
           onClick={() => setLightbox(null)}
         >
           <div

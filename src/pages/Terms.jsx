@@ -11,8 +11,8 @@ export default function Terms() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0d1a0f] pt-36 pb-24 px-6 text-cream">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-[#0d1a0f] px-6 pb-24 pt-14 text-[#e8dcc8] sm:px-10 sm:pt-20">
+      <div className="mx-auto max-w-4xl rounded-2xl border border-[#e8dcc8]/10 bg-[#0a140b] p-6 sm:p-10">
         <h1 className="font-playfair text-5xl text-cream italic mb-6">Terms of Service</h1>
         <p className="font-source text-cream/60 leading-relaxed mb-6">
           These terms govern your use of the Wise Media Production website and services. Please read them carefully before contacting or booking work with us.

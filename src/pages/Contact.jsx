@@ -90,7 +90,7 @@ export default function Contact() {
   return (
     <div className="bg-[#0d1a0f] min-h-screen">
       {/* PAGE HEADER */}
-      <div className="pt-36 pb-16 px-6 text-center">
+      <div className="mx-auto max-w-[1440px] px-6 pb-10 pt-14 sm:px-10 sm:pt-20 lg:px-16">
         <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Reach Out</span>
         <h1 className="font-playfair text-6xl md:text-8xl text-cream italic mt-4">Contact Us</h1>
         <p className="font-source text-cream/50 mt-6 max-w-xl mx-auto leading-relaxed">
@@ -98,14 +98,14 @@ export default function Contact() {
         </p>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 pb-24 grid md:grid-cols-5 gap-12">
+      <div className="mx-auto grid max-w-[1280px] gap-8 px-6 pb-20 sm:px-10 md:grid-cols-5 md:gap-10 lg:px-16">
         {/* CONTACT INFO */}
         <div className="md:col-span-2 space-y-8">
           <div>
             <h3 className="font-source font-bold text-cream text-xs tracking-[0.2em] uppercase mb-6">Get In Touch</h3>
             <div className="space-y-6">
               <a href="tel:0721144292" className="flex items-start gap-5 group">
-                <div className="w-12 h-12 border border-white/10 group-hover:border-red-600 flex items-center justify-center flex-shrink-0 transition-colors">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#e8dcc8]/10 transition-colors group-hover:border-[#d4392a]">
                   <Phone className="w-4 h-4 text-red-500" />
                 </div>
                 <div>
@@ -114,7 +114,7 @@ export default function Contact() {
                 </div>
               </a>
               <a href="mailto:info@wisemedia.co.ke" className="flex items-start gap-5 group">
-                <div className="w-12 h-12 border border-white/10 group-hover:border-red-600 flex items-center justify-center flex-shrink-0 transition-colors">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#e8dcc8]/10 transition-colors group-hover:border-[#d4392a]">
                   <Mail className="w-4 h-4 text-red-500" />
                 </div>
                 <div>
@@ -136,7 +136,7 @@ export default function Contact() {
           </div>
 
           {/* STUDIO HOURS */}
-          <div className="border-t border-white/5 pt-8">
+          <div className="border-t border-[#e8dcc8]/10 pt-7">
             <h3 className="font-source font-bold text-cream text-xs tracking-[0.2em] uppercase mb-6">Studio Hours</h3>
             <div className="space-y-3 font-source text-sm">
               {[
@@ -153,7 +153,7 @@ export default function Contact() {
           </div>
 
           {/* SOCIAL */}
-          <div className="border-t border-white/5 pt-8">
+          <div className="border-t border-[#e8dcc8]/10 pt-7">
             <h3 className="font-source font-bold text-cream text-xs tracking-[0.2em] uppercase mb-5">Follow Us</h3>
             <div className="flex gap-3">
               {SOCIAL.map(({ label, Icon, href }) => (
@@ -171,7 +171,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div className="border-t border-white/5 pt-8">
+          <div className="border-t border-[#e8dcc8]/10 pt-7">
             <p className="font-source text-cream/40 text-xs leading-relaxed">
               We respond to all enquiries within 24 hours. For urgent bookings, please call us directly.
             </p>
@@ -179,7 +179,7 @@ export default function Contact() {
         </div>
 
         {/* FORM */}
-        <div className="md:col-span-3 bg-[#0a140b] border border-white/5 p-10">
+        <div className="rounded-2xl border border-[#e8dcc8]/10 bg-[#0a140b] p-5 sm:p-8 md:col-span-3 lg:p-10">
           {submitted ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-16">
               <CheckCircle className="w-16 h-16 text-red-500 mb-6" />
@@ -215,50 +215,50 @@ export default function Contact() {
             <>
               <h3 className="font-source font-bold text-cream text-xs tracking-[0.2em] uppercase mb-8">Project Brief</h3>
               <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">First Name *</label>
+                    <label htmlFor="firstName" className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">First Name *</label>
                     <input
-                      type="text" name="firstName" value={formData.firstName}
+                      id="firstName" type="text" name="firstName" value={formData.firstName}
                       onChange={handleChange} required placeholder="John"
-                      className="w-full bg-transparent border border-white/10 focus:border-red-600 text-cream font-source text-sm px-4 py-3 outline-none transition-colors placeholder:text-cream/20"
+                      className="w-full rounded-xl border border-[#e8dcc8]/15 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8] outline-none transition placeholder:text-[#e8dcc8]/30 focus:border-[#d4392a] focus:ring-2 focus:ring-[#d4392a]/20"
                     />
                   </div>
                   <div>
-                    <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Last Name *</label>
+                    <label htmlFor="lastName" className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Last Name *</label>
                     <input
-                      type="text" name="lastName" value={formData.lastName}
+                      id="lastName" type="text" name="lastName" value={formData.lastName}
                       onChange={handleChange} required placeholder="Doe"
-                      className="w-full bg-transparent border border-white/10 focus:border-red-600 text-cream font-source text-sm px-4 py-3 outline-none transition-colors placeholder:text-cream/20"
+                      className="w-full rounded-xl border border-[#e8dcc8]/15 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8] outline-none transition placeholder:text-[#e8dcc8]/30 focus:border-[#d4392a] focus:ring-2 focus:ring-[#d4392a]/20"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Email *</label>
+                  <label htmlFor="email" className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Email *</label>
                   <input
-                    type="email" name="email" value={formData.email}
+                    id="email" type="email" name="email" value={formData.email}
                     onChange={handleChange} required placeholder="john@example.com"
-                    className="w-full bg-transparent border border-white/10 focus:border-red-600 text-cream font-source text-sm px-4 py-3 outline-none transition-colors placeholder:text-cream/20"
+                    className="w-full rounded-xl border border-[#e8dcc8]/15 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8] outline-none transition placeholder:text-[#e8dcc8]/30 focus:border-[#d4392a] focus:ring-2 focus:ring-[#d4392a]/20"
                   />
                 </div>
                 <div>
-                  <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Phone</label>
+                  <label htmlFor="phone" className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Phone</label>
                   <input
-                    type="tel" name="phone" value={formData.phone}
+                    id="phone" type="tel" name="phone" value={formData.phone}
                     onChange={handleChange} placeholder="+254 7XX XXX XXX"
-                    className="w-full bg-transparent border border-white/10 focus:border-red-600 text-cream font-source text-sm px-4 py-3 outline-none transition-colors placeholder:text-cream/20"
+                    className="w-full rounded-xl border border-[#e8dcc8]/15 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8] outline-none transition placeholder:text-[#e8dcc8]/30 focus:border-[#d4392a] focus:ring-2 focus:ring-[#d4392a]/20"
                   />
                 </div>
                 <div>
                   <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-3">Service Required</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {PACKAGES.map(({ label }) => (
                       <label key={label} className="flex items-center gap-3 cursor-pointer group">
                         <input
                           type="checkbox" value={label}
                           checked={formData.services.includes(label)}
                           onChange={handleChange}
-                          className="accent-red-600 w-4 h-4"
+                          className="size-4 accent-[#d4392a]"
                         />
                         <span className="font-source text-cream/60 text-xs group-hover:text-cream transition-colors">{label}</span>
                       </label>
@@ -266,18 +266,18 @@ export default function Contact() {
                   </div>
                 </div>
                 <div>
-                  <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Event / Project Date</label>
+                  <label htmlFor="date" className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Event / Project Date</label>
                   <input
-                    type="date" name="date" value={formData.date} onChange={handleChange}
-                    className="w-full bg-transparent border border-white/10 focus:border-red-600 text-cream/60 font-source text-sm px-4 py-3 outline-none transition-colors"
+                    id="date" type="date" name="date" value={formData.date} onChange={handleChange}
+                    className="w-full rounded-xl border border-[#e8dcc8]/15 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8] outline-none transition focus:border-[#d4392a] focus:ring-2 focus:ring-[#d4392a]/20"
                   />
                 </div>
                 <div>
-                  <label className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Tell Us About Your Project *</label>
+                  <label htmlFor="message" className="font-source text-xs text-cream/50 tracking-widest uppercase block mb-2">Tell Us About Your Project *</label>
                   <textarea
-                    name="message" value={formData.message} onChange={handleChange} required rows={4}
+                    id="message" name="message" value={formData.message} onChange={handleChange} required rows={4}
                     placeholder="Describe your vision, event type, expected guest count, location..."
-                    className="w-full bg-transparent border border-white/10 focus:border-red-600 text-cream font-source text-sm px-4 py-3 outline-none transition-colors resize-none placeholder:text-cream/20"
+                    className="w-full resize-none rounded-xl border border-[#e8dcc8]/15 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8] outline-none transition placeholder:text-[#e8dcc8]/30 focus:border-[#d4392a] focus:ring-2 focus:ring-[#d4392a]/20"
                   />
                 </div>
                 {sendError && (
@@ -285,7 +285,7 @@ export default function Contact() {
                 )}
                 <button
                   type="submit" disabled={sending}
-                  className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-source font-bold text-xs tracking-[0.2em] uppercase py-4 transition-colors flex items-center justify-center gap-3"
+                  className="flex w-full items-center justify-center gap-3 rounded-full bg-[#d4392a] py-4 text-sm font-semibold text-white transition-colors hover:bg-[#b52e20] disabled:opacity-60"
                 >
                   {sending
                     ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</>

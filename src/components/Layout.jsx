@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
-import { Menu, X, Youtube, Instagram, Facebook, Twitter } from "lucide-react";
+import { Menu, X, Youtube, Instagram, Facebook, Twitter, ArrowUpRight } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", path: "/" },
@@ -9,6 +9,12 @@ const NAV_LINKS = [
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
+const SOCIALS = [
+  { label: "YouTube", Icon: Youtube, href: "https://www.youtube.com/@WiseMediaProduction1" },
+  { label: "Instagram", Icon: Instagram, href: "https://www.instagram.com/wisemediaproduction" },
+  { label: "Facebook", Icon: Facebook, href: "#" },
+  { label: "Twitter", Icon: Twitter, href: "#" },
+];
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,150 +22,51 @@ export default function Layout() {
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
     setMenuOpen(false);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [location.pathname]);
 
   return (
     <div className="min-h-screen bg-[#0d1a0f] font-source text-cream">
-      {/* HEADER */}
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-[#0d1a0f]/95 backdrop-blur-md border-b border-white/5" : "bg-transparent"}`}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
-          {/* LOGO */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <span className="bg-black text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">WISE</span>
-            <span className="bg-red-600 text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">MEDIA</span>
+      <header className={`sticky top-0 z-50 border-b border-[#e8dcc8]/10 transition-colors duration-300 ${scrolled ? "bg-[#0d1a0f]/95 backdrop-blur-xl shadow-lg shadow-black/10" : "bg-[#0d1a0f]"}`}>
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
+          <Link to="/" aria-label="Wise Media Production home" className="flex shrink-0 items-center gap-1.5">
+            <span className="font-playfair text-lg font-bold tracking-wide text-[#e8dcc8] sm:text-xl">WISE</span>
+            <span className="rounded-md bg-[#d4392a] px-2 py-1 font-playfair text-lg font-bold tracking-wide text-white sm:text-xl">MEDIA</span>
           </Link>
-
-          {/* DESKTOP NAV */}
-          <nav className="hidden md:flex items-center gap-10">
-            {NAV_LINKS.map(({ label, path }) => (
-              <Link
-                key={label}
-                to={path}
-                className={`text-xs font-semibold tracking-[0.2em] uppercase transition-colors duration-200 ${
-                  location.pathname === path
-                    ? "text-red-500 border-b border-red-500 pb-0.5"
-                    : "text-cream/70 hover:text-cream"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map(({ label, path }) => {
+              const active = location.pathname === path || (path === "/services" && location.pathname.startsWith("/services/"));
+              return <Link key={label} to={path} aria-current={active ? "page" : undefined} className={`relative rounded-full px-4 py-2 text-sm transition-colors hover:text-[#e8dcc8] ${active ? "text-[#e8dcc8] after:absolute after:inset-x-4 after:-bottom-[17px] after:h-0.5 after:rounded-full after:bg-[#d4392a]" : "text-[#e8dcc8]/65"}`}>{label}</Link>;
+            })}
           </nav>
-
-          <div className="hidden md:flex items-center gap-4">
-            <Link
-              to="/contact"
-              className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold tracking-[0.15em] uppercase px-6 py-3 transition-colors duration-200"
-            >
-              Book Now
-            </Link>
-            <div className="w-8 h-6 flex flex-col justify-between cursor-pointer group">
-              <span className="block h-px bg-cream/50 group-hover:bg-cream transition-colors"></span>
-              <span className="block h-px bg-cream/50 group-hover:bg-cream transition-colors w-2/3 ml-auto"></span>
-            </div>
-          </div>
-
-          <button className="md:hidden text-cream" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <Link to="/contact" className="hidden items-center gap-2 rounded-full bg-[#d4392a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#b52e20] md:inline-flex">Book a session <ArrowUpRight className="size-4" /></Link>
+          <button type="button" className="rounded-full p-2 text-[#e8dcc8] hover:bg-[#e8dcc8]/10 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen}>
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
-
-        {/* MOBILE MENU */}
-        {menuOpen && (
-          <div className="md:hidden bg-[#0d1a0f] border-t border-white/10 px-6 py-8 flex flex-col gap-6">
-            {NAV_LINKS.map(({ label, path }) => (
-              <Link
-                key={label}
-                to={path}
-                className={`font-playfair text-2xl italic transition-colors ${
-                  location.pathname === path ? "text-red-500" : "text-cream/80 hover:text-cream"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
-            <Link to="/contact" className="bg-red-600 text-white text-xs font-bold tracking-widest uppercase px-6 py-3 w-fit mt-2">
-              Book Now
-            </Link>
-          </div>
-        )}
+        {menuOpen && <nav aria-label="Mobile navigation" className="border-t border-[#e8dcc8]/10 bg-[#0d1a0f] px-5 py-4 md:hidden"><div className="mx-auto flex max-w-[1440px] flex-col gap-1">{NAV_LINKS.map(({ label, path }) => <Link key={label} to={path} className={`rounded-xl px-4 py-3 text-base ${location.pathname === path ? "bg-[#d4392a]/10 text-[#d4392a]" : "text-[#e8dcc8]/80 hover:bg-[#e8dcc8]/5"}`}>{label}</Link>)}<Link to="/contact" className="mt-2 rounded-full bg-[#d4392a] px-5 py-3 text-center text-sm font-semibold text-white">Book a session</Link></div></nav>}
       </header>
 
-      {/* SOCIAL SIDEBAR */}
-      <div className="fixed left-6 bottom-1/3 z-40 hidden lg:flex flex-col items-center gap-5">
-        <div className="w-px h-16 bg-cream/20"></div>
-        {[
-          { Icon: Twitter, href: "#" },
-          { Icon: Instagram, href: "#" },
-          { Icon: Facebook, href: "#" },
-          { Icon: Youtube, href: "#"}
-        ].map(({ Icon, href }, i) => (
-          <a key={i} href={href} className="text-cream/40 hover:text-red-500 transition-colors">
-            <Icon className="w-4 h-4" />
-          </a>
-        ))}
-        <div className="w-px h-16 bg-cream/20"></div>
-      </div>
+      <main><Outlet /></main>
 
-      <main>
-        <Outlet />
-      </main>
-
-      {/* FOOTER */}
-      <footer className="bg-[#080f09] border-t border-white/5 py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-12 mb-12">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2 mb-5">
-                <span className="bg-black text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">WISE</span>
-                <span className="bg-red-600 text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">MEDIA</span>
-              </div>
-              <p className="text-cream/50 text-sm leading-relaxed max-w-xs font-source">
-                Capturing life's most significant moments with cinematic artistry and unwavering professional excellence.
-              </p>
-              <div className="flex gap-4 mt-6">
-                {[Youtube, Instagram, Facebook, Twitter].map((Icon, i) => (
-                  <a key={i} href="#" className="w-9 h-9 border border-white/10 hover:border-red-600 flex items-center justify-center transition-colors group">
-                    <Icon className="w-4 h-4 text-cream/40 group-hover:text-red-500 transition-colors" />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h4 className="font-semibold text-cream text-xs tracking-[0.2em] uppercase mb-5">Navigation</h4>
-              <ul className="space-y-3">
-                {NAV_LINKS.map(({ label, path }) => (
-                  <li key={label}>
-                    <Link to={path} className="text-cream/40 hover:text-red-500 text-sm transition-colors">{label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-cream text-xs tracking-[0.2em] uppercase mb-5">Contact</h4>
-              <ul className="space-y-3 text-cream/40 text-sm">
-                <li><a href="tel:0721144292" className="hover:text-red-500 transition-colors">0721 144 292</a></li>
-                <li><a href="mailto:info@wisemedia.co.ke" className="hover:text-red-500 transition-colors">info@wisemedia.co.ke</a></li>
-                <li>Nairobi, Kenya</li>
-              </ul>
-            </div>
+      <footer className="border-t border-[#e8dcc8]/10 bg-[#0a140b] px-5 pb-8 pt-16 sm:px-8 lg:px-12">
+        <div className="mx-auto grid max-w-[1440px] gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-16">
+          <div>
+            <Link to="/" aria-label="Wise Media Production home" className="inline-flex items-center gap-1.5"><span className="font-playfair text-xl font-bold text-[#e8dcc8]">WISE</span><span className="rounded-md bg-[#d4392a] px-2 py-1 font-playfair text-xl font-bold text-white">MEDIA</span></Link>
+            <p className="mt-5 max-w-sm text-sm leading-6 text-[#e8dcc8]/60">Capturing life&apos;s most significant moments with cinematic artistry and unwavering professional excellence.</p>
+            <div className="mt-6 flex gap-2">{SOCIALS.map(({ label, Icon, href }) => <a key={label} href={href} aria-label={label} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined} className="rounded-full border border-[#e8dcc8]/15 p-2.5 text-[#e8dcc8]/65 transition hover:border-[#d4392a] hover:text-[#d4392a]"><Icon className="size-4" /></a>)}</div>
           </div>
-          <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-cream/25 text-xs font-source">
-            <p>© {new Date().getFullYear()} Wise Media Production. All rights reserved.</p>
-            <div className="flex gap-6">
-              <Link to="/privacy" className="hover:text-cream/50 transition-colors">Privacy Policy</Link>
-              <Link to="/terms" className="hover:text-cream/50 transition-colors">Terms of Service</Link>
-            </div>
-          </div>
+          <div><h2 className="text-sm font-semibold text-[#e8dcc8]">Explore</h2><ul className="mt-4 flex flex-col gap-3">{NAV_LINKS.map(({ label, path }) => <li key={path}><Link to={path} className="text-sm text-[#e8dcc8]/60 transition hover:text-[#e8dcc8]">{label}</Link></li>)}</ul></div>
+          <div><h2 className="text-sm font-semibold text-[#e8dcc8]">Get in touch</h2><ul className="mt-4 flex flex-col gap-3 text-sm text-[#e8dcc8]/60"><li><a className="transition hover:text-[#e8dcc8]" href="tel:0721144292">0721 144 292</a></li><li><a className="transition hover:text-[#e8dcc8]" href="mailto:info@wisemedia.co.ke">info@wisemedia.co.ke</a></li><li>Nairobi, Kenya</li></ul></div>
         </div>
+        <div className="mx-auto mt-12 flex max-w-[1440px] flex-col gap-4 border-t border-[#e8dcc8]/10 pt-6 text-xs text-[#e8dcc8]/45 sm:flex-row sm:items-center sm:justify-between"><p>© {new Date().getFullYear()} Wise Media Production. All rights reserved.</p><div className="flex gap-5"><Link to="/privacy" className="hover:text-[#e8dcc8]">Privacy Policy</Link><Link to="/terms" className="hover:text-[#e8dcc8]">Terms of Service</Link></div></div>
       </footer>
     </div>
   );

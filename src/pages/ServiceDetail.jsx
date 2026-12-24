@@ -1,73 +1,21 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Camera, CalendarDays } from "lucide-react";
 import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
 import { findServiceBySlug } from "@/lib/service-data";
 
 export default function ServiceDetail() {
   const { slug } = useParams();
   const service = findServiceBySlug(slug);
-
   useSeoMetaTags({
     title: service ? `${service.title} | Wise Media Production` : "Service | Wise Media Production",
     description: service ? service.desc : "Explore our professional photography and videography services.",
     keywords: service ? `${service.title.toLowerCase()}, photography services, videography services` : "services, photography, videography",
-    url: `https://wisemediaproduction.com/services/${slug}`,
-    image: service?.img,
-    type: "website",
+    url: `https://wisemediaproduction.com/services/${slug}`, image: service?.img, type: "website",
   });
-
-  if (!service) {
-    return (
-      <div className="bg-[#0d1a0f] min-h-screen py-32 px-6 text-center">
-        <h1 className="font-playfair text-5xl text-cream mb-6">Service not found</h1>
-        <p className="font-source text-cream/50 mb-10">The requested service could not be found. Please browse our services list instead.</p>
-        <Link
-          to="/services"
-          className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.2em] uppercase px-8 py-4 transition-colors"
-        >
-          View Services <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="bg-[#0d1a0f] min-h-screen">
-      <div className="relative pt-36 pb-24 px-6 text-center overflow-hidden" style={{ backgroundImage: `url(${service.img})`, backgroundSize: "cover", backgroundPosition: "center" }}>
-        <div className="absolute inset-0 bg-[#0d1a0f]/88" />
-        <div className="relative z-10">
-          <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Service Details</span>
-          <h1 className="font-playfair text-6xl md:text-8xl text-cream italic mt-4">{service.title}</h1>
-          <p className="font-source text-cream/50 mt-6 max-w-3xl mx-auto leading-relaxed">{service.desc}</p>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-16">
-        <div>
-          <h2 className="font-playfair text-4xl text-cream mb-8">What this service includes</h2>
-          <ul className="space-y-4">
-            {service.features.map(feature => (
-              <li key={feature} className="flex items-start gap-3 text-cream/70 text-sm leading-relaxed">
-                <Check className="w-5 h-5 text-red-500 flex-shrink-0 mt-1" />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-[#0a140b] border border-white/5 p-10">
-          <h3 className="font-source font-bold text-cream text-xs tracking-[0.2em] uppercase mb-6">Ready to Book?</h3>
-          <p className="font-source text-cream/50 leading-relaxed mb-8">
-            If you'd like to talk about this service, tell us about your project and desired date. We'll follow up with a tailored proposal.
-          </p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.2em] uppercase px-8 py-4 transition-colors"
-          >
-            Enquire Now <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  if (!service) return <div className="min-h-[65vh] bg-[#0d1a0f] px-6 py-32 text-center"><h1 className="font-playfair text-5xl text-[#e8dcc8]">Service not found</h1><p className="mx-auto mt-5 max-w-lg text-[#e8dcc8]/60">The requested service could not be found. Please browse our services list instead.</p><Link to="/services" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d4392a] px-6 py-3 text-sm font-semibold text-white">View Services <ArrowRight className="size-4" /></Link></div>;
+  return <div className="min-h-screen bg-[#0d1a0f]">
+    <section className="mx-auto grid max-w-[1440px] gap-8 px-6 pb-12 pt-12 sm:px-10 sm:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-16 lg:px-16 lg:pb-16"><div className="order-2 lg:order-1"><span className="inline-flex items-center gap-2 rounded-full bg-[#d4392a]/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#d4392a]"><Camera className="size-3.5" /> Service {service.num}</span><h1 className="mt-5 font-playfair text-4xl leading-tight text-[#e8dcc8] sm:text-5xl lg:text-6xl">{service.title}</h1><p className="mt-5 max-w-2xl text-base leading-7 text-[#e8dcc8]/65">{service.desc}</p><Link to="/contact" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#d4392a] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#b52e20]">Enquire now <ArrowRight className="size-4" /></Link></div><div className="order-1 overflow-hidden rounded-2xl lg:order-2"><img src={service.img} alt={service.title} className="aspect-[4/3] w-full object-cover" /></div></section>
+    <section className="bg-[#0a140b] px-6 py-14 sm:px-10 sm:py-18 lg:px-16"><div className="mx-auto grid max-w-[1200px] gap-10 md:grid-cols-[1.2fr_.8fr] md:gap-16"><div><span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d4392a]">What&apos;s included</span><h2 className="mt-3 font-playfair text-3xl text-[#e8dcc8] sm:text-4xl">What this service includes</h2><ul className="mt-7 grid gap-3 sm:grid-cols-2">{service.features.map(feature => <li key={feature} className="flex items-center gap-3 rounded-xl border border-[#e8dcc8]/10 bg-[#0d1a0f] px-4 py-3 text-sm text-[#e8dcc8]/75"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#d4392a]/10"><Check className="size-4 text-[#d4392a]" /></span>{feature}</li>)}</ul></div><aside className="h-fit rounded-2xl border border-[#e8dcc8]/10 bg-[#0d1a0f] p-6 sm:p-8"><span className="grid size-11 place-items-center rounded-full bg-[#d4392a]/10 text-[#d4392a]"><CalendarDays className="size-5" /></span><h3 className="mt-5 font-playfair text-2xl text-[#e8dcc8]">Ready to Book?</h3><p className="mt-3 text-sm leading-6 text-[#e8dcc8]/60">If you&apos;d like to talk about this service, tell us about your project and desired date. We&apos;ll follow up with a tailored proposal.</p><Link to="/contact" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#d4392a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#b52e20]">Enquire Now <ArrowRight className="size-4" /></Link></aside></div></section>
+    <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-8 sm:px-10 lg:px-16"><Link to="/services" className="text-sm text-[#e8dcc8]/65 transition hover:text-[#e8dcc8]">← All services</Link><Link to="/portfolio" className="inline-flex items-center gap-2 text-sm text-[#e8dcc8]/65 transition hover:text-[#d4392a]">Explore portfolio <ArrowRight className="size-4" /></Link></div>
+  </div>;
 }

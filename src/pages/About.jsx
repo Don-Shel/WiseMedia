@@ -37,8 +37,8 @@ export default function About() {
   return (
     <div className="bg-[#0d1a0f] min-h-screen">
       {/* PAGE HEADER */}
-      <div className="pt-36 pb-16 px-6">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+      <div className="px-6 pb-16 pt-14 sm:px-10 sm:pt-20 lg:px-16">
+        <div className="mx-auto grid max-w-[1280px] items-center gap-10 md:grid-cols-2 md:gap-16">
           <div>
             <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Our Story</span>
             <h1 className="font-playfair text-6xl md:text-7xl text-cream italic mt-4 leading-tight">
@@ -60,7 +60,7 @@ export default function About() {
       </div>
 
       {/* FULL WIDTH IMAGE */}
-      <div className="relative h-[50vh] overflow-hidden">
+      <div className="relative h-[45vh] min-h-[320px] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1600&q=80"
           alt="Our Studio"
@@ -75,15 +75,15 @@ export default function About() {
       </div>
 
       {/* VALUES */}
-      <div className="py-24 px-6 bg-[#0a140b]">
-        <div className="max-w-7xl mx-auto">
+      <div className="bg-[#0a140b] px-6 py-16 sm:px-10 sm:py-20 lg:px-16">
+        <div className="mx-auto max-w-[1440px]">
           <div className="text-center mb-16">
             <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">What Drives Us</span>
             <h2 className="font-playfair text-5xl text-cream italic mt-4">Our Values</h2>
           </div>
-          <div className="grid md:grid-cols-4 gap-1">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {VALUES.map((v, i) => (
-              <div key={i} className="bg-[#0d1a0f] p-10 border border-white/5 hover:border-red-600/40 transition-colors group">
+              <div key={i} className="group rounded-2xl border border-[#e8dcc8]/10 bg-[#0d1a0f] p-7 transition-colors hover:border-[#d4392a]/40 sm:p-8">
                 <span className="font-playfair text-5xl text-red-600/20 group-hover:text-red-600/40 font-bold transition-colors block mb-6">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -96,13 +96,13 @@ export default function About() {
       </div>
 
       {/* TEAM */}
-      <div className="py-24 px-6">
-        <div className="max-w-7xl mx-auto">
+      <div className="px-6 py-16 sm:px-10 sm:py-20 lg:px-16">
+        <div className="mx-auto max-w-[1440px]">
           <div className="text-center mb-16">
             <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">The Creatives</span>
             <h2 className="font-playfair text-5xl text-cream italic mt-4">Meet Our Team</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-1">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {TEAM.map((member, i) => (
               <div key={i} className="group relative overflow-hidden">
                 <img
@@ -127,14 +127,14 @@ export default function About() {
 
       {/* TESTIMONIALS */}
       <div id="testimonials" className="py-24 px-6 bg-[#0a140b]">
-        <div className="max-w-7xl mx-auto">
+        <div className="mx-auto max-w-[1440px]">
           <div className="text-center mb-16">
             <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Client Love</span>
             <h2 className="font-playfair text-5xl text-cream italic mt-4">Testimonials</h2>
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid gap-5 md:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
-              <div key={i} className="bg-[#0d1a0f] border border-white/5 p-10 hover:border-red-600/30 transition-colors">
+              <div key={i} className="rounded-2xl border border-[#e8dcc8]/10 bg-[#0d1a0f] p-6 transition-colors hover:border-[#d4392a]/35 sm:p-8">
                 <div className="flex gap-1 mb-6">
                   {[...Array(t.rating)].map((_, j) => (
                     <Star key={j} className="w-4 h-4 fill-red-600 text-red-600" />
@@ -155,7 +155,7 @@ export default function About() {
       </div>
 
       {/* CTA */}
-      <div className="py-24 px-6 text-center">
+      <div className="px-6 py-20 text-center sm:px-10">
         <h2 className="font-playfair text-5xl md:text-6xl text-cream italic mb-6">Work With Us</h2>
         <p className="font-source text-cream/50 mb-10 max-w-lg mx-auto">Join hundreds of satisfied clients who trust Wise Media Production to capture their most important moments.</p>
         <Link
