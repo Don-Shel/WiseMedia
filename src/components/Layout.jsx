@@ -1,165 +1,206 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
-import { Menu, X, Youtube, Instagram, Facebook, Twitter } from "lucide-react";
+import { Menu, X, Youtube, Instagram, Facebook, ArrowUpRight, MessageCircle } from "lucide-react";
+import { PlaySquare } from "lucide-react";
+import { FaTiktok } from 'react-icons/fa6';
+import BookingFlow from "@/components/BookingFlow";
+import NewsletterForm from "@/components/NewsletterForm";
 
-const NAV_LINKS = [
-  { label: "Home", path: "/" },
+const PRIMARY_LINKS = [
+  { label: "Portfolio", path: "/portfolio" },
+  { label: "Live", path: "/live" },
+  { label: "Services", path: "/services" },
+  { label: "About", path: "/about" },
+];
+const MOBILE_LINKS = [
+  ...PRIMARY_LINKS,
+  { label: "Contact", path: "/contact" },
+];
+const FOOTER_LINKS = [
   { label: "Portfolio", path: "/portfolio" },
   { label: "Services", path: "/services" },
   { label: "About", path: "/about" },
-  { label: "Contact", path: "/contact" },
+];
+const SOCIALS = [
+  { label: "YouTube", Icon: Youtube, href: "https://www.youtube.com/@WiseMediaProduction1" },
+  { label: "Facebook", Icon: Facebook, href: "https://www.facebook.com/61550474769093/" },
+  { label: "Instagram", Icon: Instagram, href: "https://www.instagram.com/wisemediaproductionke/" },
+  { label: "TikTok", Icon: FaTiktok, href: "https://www.tiktok.com/@wisemediaproduction" },
+  { label: "YouTube Events", Icon: PlaySquare, href: "https://www.youtube.com/@Wisemediaproduction1-t8v" },
 ];
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const [chatBlocked, setChatBlocked] = useState(false);
+  const footerRef = useRef(null);
+  const chatRef = useRef(null);
   const location = useLocation();
+  const isHome = location.pathname === "/";
+  const floatingNav = scrolled || !isHome;
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
     setMenuOpen(false);
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    const scrollToHash = hash => {
+      if (!hash) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+
+      const target = document.getElementById(hash.slice(1));
+      if (!target) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+
+      const scrollMargin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const top = window.scrollY + target.getBoundingClientRect().top - scrollMargin;
+      window.scrollTo({ top, behavior: "instant" });
+    };
+    const handleHashChange = () => scrollToHash(window.location.hash);
+    const frame = window.requestAnimationFrame(() => scrollToHash(location.hash));
+    window.addEventListener("hashchange", handleHashChange);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", handleHashChange);
+    };
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setFooterVisible(entry.isIntersecting);
+    }, { threshold: 0.01 });
+    observer.observe(footer);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let frame = null;
+    const checkChatOverlap = () => {
+      if (frame !== null) return;
+
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        const chat = chatRef.current;
+        if (!chat) return;
+
+        const bounds = chat.getBoundingClientRect();
+        const points = [
+          [0.5, 0.5],
+          [0.25, 0.5],
+          [0.75, 0.5],
+          [0.5, 0.25],
+          [0.5, 0.75],
+        ];
+        const previousPointerEvents = chat.style.pointerEvents;
+        chat.style.pointerEvents = "none";
+        const overlapsAction = points.some(([x, y]) => {
+          const element = document.elementFromPoint(
+            bounds.left + bounds.width * x,
+            bounds.top + bounds.height * y,
+          );
+          return element instanceof Element && Boolean(
+            element.closest("a, button, summary, [role='button'], input, select, textarea"),
+          );
+        });
+        chat.style.pointerEvents = previousPointerEvents;
+        setChatBlocked(current => current === overlapsAction ? current : overlapsAction);
+      });
+    };
+
+    window.addEventListener("scroll", checkChatOverlap, { passive: true });
+    window.addEventListener("resize", checkChatOverlap);
+    checkChatOverlap();
+
+    return () => {
+      window.removeEventListener("scroll", checkChatOverlap);
+      window.removeEventListener("resize", checkChatOverlap);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#0d1a0f] font-source text-cream">
-      {/* HEADER */}
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-[#0d1a0f]/95 backdrop-blur-md border-b border-white/5" : "bg-transparent"}`}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
-          {/* LOGO */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <span className="bg-black text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">WISE</span>
-            <span className="bg-red-600 text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">MEDIA</span>
+      <header className={`fixed z-50 transition-all duration-300 ease-in-out ${floatingNav ? "left-4 right-4 top-3 mx-auto w-[calc(100%-2rem)] max-w-5xl rounded-full border border-white/20 bg-[#0d0f0e]/90 shadow-2xl backdrop-blur-md" : "inset-x-0 top-0 w-full max-w-none border-b border-white/10 bg-gradient-to-b from-[#0d0f0e]/55 to-transparent backdrop-blur-[2px]"}`}>
+        <div className={`flex min-h-16 items-center justify-between gap-3 whitespace-nowrap px-4 transition-all duration-300 ease-in-out sm:px-5 ${floatingNav ? "py-2.5" : "py-3 sm:px-8"}`}>
+          <Link to="/" aria-label="Wise Media Production home" className="flex shrink-0 items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+            <span className="font-playfair text-lg font-bold tracking-wide text-[#e8dcc8] sm:text-xl">WISE</span>
+            <span className="rounded-full bg-[#d4392a] px-2.5 py-1 font-playfair text-lg font-bold tracking-wide text-white sm:text-xl">MEDIA</span>
           </Link>
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
+            {PRIMARY_LINKS.map(({ label, path }) => {
+              const active = location.pathname === path || (path === "/services" && location.pathname.startsWith("/services/"));
+              const linkClass = `whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`;
 
-          {/* DESKTOP NAV */}
-          <nav className="hidden md:flex items-center gap-10">
-            {NAV_LINKS.map(({ label, path }) => (
-              <Link
-                key={label}
-                to={path}
-                className={`text-xs font-semibold tracking-[0.2em] uppercase transition-colors duration-200 ${
-                  location.pathname === path
-                    ? "text-red-500 border-b border-red-500 pb-0.5"
-                    : "text-cream/70 hover:text-cream"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
+              return <Link key={label} to={path} aria-current={active ? "page" : undefined} className={linkClass}>{label}</Link>;
+            })}
           </nav>
-
-          <div className="hidden md:flex items-center gap-4">
-            <Link
-              to="/contact"
-              className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold tracking-[0.15em] uppercase px-6 py-3 transition-colors duration-200"
-            >
-              Book Now
-            </Link>
-            <div className="w-8 h-6 flex flex-col justify-between cursor-pointer group">
-              <span className="block h-px bg-cream/50 group-hover:bg-cream transition-colors"></span>
-              <span className="block h-px bg-cream/50 group-hover:bg-cream transition-colors w-2/3 ml-auto"></span>
-            </div>
-          </div>
-
-          <button className="md:hidden text-cream" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <button type="button" onClick={() => setBookingOpen(true)} className="hidden shrink-0 items-center gap-2 rounded-full bg-[#d4392a] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#b52e20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 lg:inline-flex">Book a session <ArrowUpRight className="size-4" /></button>
+          <button type="button" className="grid size-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation">
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
-
-        {/* MOBILE MENU */}
         {menuOpen && (
-          <div className="md:hidden bg-[#0d1a0f] border-t border-white/10 px-6 py-8 flex flex-col gap-6">
-            {NAV_LINKS.map(({ label, path }) => (
-              <Link
-                key={label}
-                to={path}
-                className={`font-playfair text-2xl italic transition-colors ${
-                  location.pathname === path ? "text-red-500" : "text-cream/80 hover:text-cream"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
-            <Link to="/contact" className="bg-red-600 text-white text-xs font-bold tracking-widest uppercase px-6 py-3 w-fit mt-2">
-              Book Now
-            </Link>
-          </div>
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="absolute left-0 right-0 top-full mt-3 animate-in fade-in slide-in-from-top-2 duration-200 rounded-3xl border border-white/10 bg-[#0d0f0e]/95 p-3 shadow-2xl backdrop-blur-md lg:hidden">
+            <div className="flex flex-col gap-1">
+              {MOBILE_LINKS.map(({ label, path }) => {
+                const active = location.pathname === path || (path === "/services" && location.pathname.startsWith("/services/"));
+                return <Link key={label} to={path} aria-current={active ? "page" : undefined} className={`rounded-2xl px-4 py-3 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>{label}</Link>;
+              })}
+              <button type="button" onClick={() => { setMenuOpen(false); setBookingOpen(true); }} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#d4392a] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#b52e20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+                Book a session <ArrowUpRight className="size-4" />
+              </button>
+            </div>
+          </nav>
         )}
       </header>
 
-      {/* SOCIAL SIDEBAR */}
-      <div className="fixed left-6 bottom-1/3 z-40 hidden lg:flex flex-col items-center gap-5">
-        <div className="w-px h-16 bg-cream/20"></div>
-        {[
-          { Icon: Twitter, href: "#" },
-          { Icon: Instagram, href: "#" },
-          { Icon: Facebook, href: "#" },
-          { Icon: Youtube, href: "#"}
-        ].map(({ Icon, href }, i) => (
-          <a key={i} href={href} className="text-cream/40 hover:text-red-500 transition-colors">
-            <Icon className="w-4 h-4" />
-          </a>
-        ))}
-        <div className="w-px h-16 bg-cream/20"></div>
-      </div>
+      <main className={isHome ? "" : "pt-24"}><Outlet /></main>
+      <BookingFlow open={bookingOpen} onOpenChange={setBookingOpen} />
+      <a
+        ref={chatRef}
+        href="https://wa.me/254721144292?text=Hi%20Wise%20Media%2C%20I%27d%20like%20to%20enquire%20about%20a%20shoot."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Wise Media on WhatsApp"
+        aria-hidden={footerVisible || chatBlocked}
+        tabIndex={footerVisible || chatBlocked ? -1 : 0}
+        className={`fixed bottom-4 right-4 z-40 grid size-12 place-items-center rounded-full bg-[#d4392a] text-white shadow-xl shadow-black/35 transition hover:-translate-y-1 hover:bg-[#b52e20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8dcc8] sm:bottom-7 sm:right-7 sm:size-14 ${footerVisible || chatBlocked ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      >
+        <MessageCircle className="size-5 sm:size-6" />
+      </a>
 
-      <main>
-        <Outlet />
-      </main>
-
-      {/* FOOTER */}
-      <footer className="bg-[#080f09] border-t border-white/5 py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-12 mb-12">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2 mb-5">
-                <span className="bg-black text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">WISE</span>
-                <span className="bg-red-600 text-white font-bold font-playfair uppercase px-3 py-2 tracking-[0.25em] text-sm">MEDIA</span>
-              </div>
-              <p className="text-cream/50 text-sm leading-relaxed max-w-xs font-source">
-                Capturing life's most significant moments with cinematic artistry and unwavering professional excellence.
-              </p>
-              <div className="flex gap-4 mt-6">
-                {[Youtube, Instagram, Facebook, Twitter].map((Icon, i) => (
-                  <a key={i} href="#" className="w-9 h-9 border border-white/10 hover:border-red-600 flex items-center justify-center transition-colors group">
-                    <Icon className="w-4 h-4 text-cream/40 group-hover:text-red-500 transition-colors" />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h4 className="font-semibold text-cream text-xs tracking-[0.2em] uppercase mb-5">Navigation</h4>
-              <ul className="space-y-3">
-                {NAV_LINKS.map(({ label, path }) => (
-                  <li key={label}>
-                    <Link to={path} className="text-cream/40 hover:text-red-500 text-sm transition-colors">{label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-cream text-xs tracking-[0.2em] uppercase mb-5">Contact</h4>
-              <ul className="space-y-3 text-cream/40 text-sm">
-                <li><a href="tel:0721144292" className="hover:text-red-500 transition-colors">0721 144 292</a></li>
-                <li><a href="mailto:info@wisemedia.co.ke" className="hover:text-red-500 transition-colors">info@wisemedia.co.ke</a></li>
-                <li>Nairobi, Kenya</li>
-              </ul>
-            </div>
+      <footer ref={footerRef} className="border-t border-[#e8dcc8]/10 bg-[#0a140b] px-5 pb-8 pt-16 sm:px-8 lg:px-12">
+        <div className="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-3 lg:gap-12">
+          <div>
+            <Link to="/" aria-label="Wise Media Production home" className="inline-flex items-center gap-1.5"><span className="font-playfair text-xl font-bold text-[#e8dcc8]">WISE</span><span className="rounded-md bg-[#d4392a] px-2 py-1 font-playfair text-xl font-bold text-white">MEDIA</span></Link>
+            <p className="mt-5 max-w-sm text-sm leading-6 text-[#e8dcc8]/60">Capturing life&apos;s most significant moments with cinematic artistry and unwavering professional excellence.</p>
+            <h2 className="mt-6 text-sm font-semibold text-[#e8dcc8]">Contact</h2>
+            <ul className="mt-3 flex flex-col gap-3 text-sm text-[#e8dcc8]/60">
+              <li><a className="transition hover:text-[#e8dcc8]" href="tel:+254721144292">+254 721 144 292</a></li>
+              <li><a className="transition hover:text-[#e8dcc8]" href="mailto:kipngetichcampel@gmail.com">kipngetichcampel@gmail.com</a></li>
+              <li>Eldoret, Kenya</li>
+            </ul>
+            <div className="mt-6 flex gap-2">{SOCIALS.map(({ label, Icon, href }) => <a key={label} href={href} aria-label={label} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined} className="rounded-full border border-[#e8dcc8]/15 p-2.5 text-[#e8dcc8]/65 transition hover:border-[#d4392a] hover:text-[#d4392a]"><Icon className="size-4" /></a>)}</div>
           </div>
-          <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-cream/25 text-xs font-source">
-            <p>© {new Date().getFullYear()} Wise Media Production. All rights reserved.</p>
-            <div className="flex gap-6">
-              <Link to="/privacy" className="hover:text-cream/50 transition-colors">Privacy Policy</Link>
-              <Link to="/terms" className="hover:text-cream/50 transition-colors">Terms of Service</Link>
-            </div>
-          </div>
+          <div><h2 className="text-sm font-semibold text-[#e8dcc8]">Navigation</h2><ul className="mt-4 flex flex-col gap-3">{FOOTER_LINKS.map(({ label, path }) => <li key={path}><Link to={path} className="text-sm text-[#e8dcc8]/60 transition hover:text-[#e8dcc8]">{label}</Link></li>)}</ul></div>
+          <NewsletterForm />
         </div>
+        <div className="mx-auto mt-12 flex max-w-[1440px] flex-col gap-4 border-t border-[#e8dcc8]/10 pt-6 text-xs text-[#e8dcc8]/45 sm:flex-row sm:items-center sm:justify-between"><p>© {new Date().getFullYear()} Wise Media Production. All rights reserved.</p><div className="flex gap-5"><Link to="/privacy" className="hover:text-[#e8dcc8]">Privacy Policy</Link><Link to="/terms" className="hover:text-[#e8dcc8]">Terms of Service</Link></div></div>
       </footer>
     </div>
   );

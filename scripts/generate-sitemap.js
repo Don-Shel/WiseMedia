@@ -9,6 +9,7 @@ const __dirname = dirname(__filename);
 const routes = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/portfolio', priority: '0.9', changefreq: 'weekly' },
+  { path: '/live', priority: '0.8', changefreq: 'weekly' },
   { path: '/services', priority: '0.9', changefreq: 'monthly' },
   { path: '/about', priority: '0.8', changefreq: 'monthly' },
   { path: '/contact', priority: '0.9', changefreq: 'monthly' },

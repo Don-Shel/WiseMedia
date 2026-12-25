@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import { Youtube, Instagram, Facebook, Twitter, Phone, Mail, MapPin } from "lucide-react";
+import { Youtube, Instagram, Facebook, Phone, Mail, MapPin } from "lucide-react";
 
 const LINKS = [
   { label: "Home", to: "/" },
   { label: "Services", to: "/services" },
   { label: "Portfolio", to: "/portfolio" },
   { label: "About", to: "/about" },
-  { label: "Testimonials", to: "/testimonials" },
   { label: "Contact", to: "/contact" },
 ];
 
@@ -21,11 +20,11 @@ export default function Footer() {
             <span className="font-playfair italic text-[#e8dcc8]/60 text-sm ml-1">Production</span>
           </div>
           <p className="font-source text-[#e8dcc8]/50 text-sm leading-relaxed max-w-xs mb-6">
-            Capturing life's most significant moments with artistry, passion, and professional excellence. Based in Nairobi, Kenya.
+            Capturing life's most significant moments with artistry, passion, and professional excellence. Based in Eldoret, Kenya.
           </p>
           <div className="flex gap-3">
-            {[Twitter, Instagram, Facebook, Youtube].map((Icon, i) => (
-              <a key={i} href="#" className="w-9 h-9 border border-[#e8dcc8]/20 flex items-center justify-center text-[#e8dcc8]/50 hover:bg-[#d4392a] hover:border-[#d4392a] hover:text-white transition-all">
+            {[Instagram, Facebook, Youtube].map((Icon, i) => (
+              <a key={i} href={[ "https://www.instagram.com/wisemediaproductionke/", "https://www.facebook.com/61550474769093/", "https://www.youtube.com/@WiseMediaProduction1"][i]} target="_blank" rel="noreferrer" className="w-9 h-9 border border-[#e8dcc8]/20 flex items-center justify-center text-[#e8dcc8]/50 hover:bg-[#d4392a] hover:border-[#d4392a] hover:text-white transition-all">
                 <Icon className="w-4 h-4" />
               </a>
             ))}
@@ -46,17 +45,17 @@ export default function Footer() {
         <div>
           <h4 className="font-source font-semibold text-xs tracking-[0.25em] uppercase text-[#e8dcc8]/40 mb-5">Contact</h4>
           <div className="space-y-4">
-            <a href="tel:0721144292" className="flex items-start gap-3 group">
+            <a href="tel:+254721144292" className="flex items-start gap-3 group">
               <Phone className="w-4 h-4 text-[#d4392a] mt-0.5 flex-shrink-0" />
               <span className="font-source text-sm text-[#e8dcc8]/60 group-hover:text-white transition-colors">0721 144 292</span>
             </a>
-            <a href="mailto:info@wisemedia.co.ke" className="flex items-start gap-3 group">
+            <a href="mailto:kipngetichcampel@gmail.com" className="flex items-start gap-3 group">
               <Mail className="w-4 h-4 text-[#d4392a] mt-0.5 flex-shrink-0" />
-              <span className="font-source text-sm text-[#e8dcc8]/60 group-hover:text-white transition-colors">info@wisemedia.co.ke</span>
+              <span className="font-source text-sm text-[#e8dcc8]/60 group-hover:text-white transition-colors">kipngetichcampel@gmail.com</span>
             </a>
             <div className="flex items-start gap-3">
               <MapPin className="w-4 h-4 text-[#d4392a] mt-0.5 flex-shrink-0" />
-              <span className="font-source text-sm text-[#e8dcc8]/60">Nairobi, Kenya</span>
+              <span className="font-source text-sm text-[#e8dcc8]/60">Eldoret, Kenya</span>
             </div>
           </div>
         </div>

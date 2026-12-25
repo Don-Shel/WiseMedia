@@ -1,112 +1,93 @@
 import { Link } from "react-router-dom";
-import { Check, ArrowRight } from "lucide-react";
+import { ArrowRight, Camera, Heart, Music2, Aperture } from "lucide-react";
 import { useSeoMetaTags } from "@/hooks/use-seo-meta-tags";
 import { SERVICES } from "@/lib/service-data";
 
 const PROCESS = [
-  { step: "01", title: "Initial Consultation", desc: "We begin with a deep dive into your vision, goals, timeline, and creative brief." },
-  { step: "02", title: "Pre-Production Planning", desc: "Detailed shot lists, location scouting, equipment setup and team briefing." },
-  { step: "03", title: "Production Day", desc: "Our team executes with precision, artistry and the flexibility to capture the unexpected." },
-  { step: "04", title: "Post-Production", desc: "Expert editing, color grading, and sound design to create the final masterpiece." },
-  { step: "05", title: "Delivery & Review", desc: "Final delivery via private online gallery with unlimited revisions until you're thrilled." },
+  { step: "01", title: "Initial Consultation", desc: "Share the occasion, location, format and desired coverage." },
+  { step: "02", title: "Scope Confirmation", desc: "Confirm the practical coverage plan and available setup." },
+  { step: "03", title: "Production", desc: "Carry out the agreed photography or film scope." },
+  { step: "04", title: "Post-Production", desc: "Edit or prepare the agreed deliverables; scope is confirmed in the quote." },
+  { step: "05", title: "Delivery & Review", desc: "Delivery format and review options are stated in the proposal. [Needs Verification]" },
 ];
+const ICONS = [PartyIcon, Heart, Music2, Camera];
+function PartyIcon(props) { return <Aperture {...props} />; }
 
 export default function Services() {
-  // SEO Meta Tags
   useSeoMetaTags({
     title: "Services | Wise Media Production - Professional Photography & Videography",
     description: "Discover our professional photography and videography services including event coverage, wedding films, music video production, and corporate videography in Eldoret, Kenya.",
     keywords: "photography services eldoret, videography services kenya, wedding videography, event videography, music video production, corporate videography, professional photographer",
-    url: "https://wisemediaproduction.com/services",
-    image: "https://media.base44.com/images/public/69d7f244c611720937580e69/9608a1dea_imgi_2_511022909_770830232071173_7690403344677507773_n.png",
-    type: "website"
+    url: "https://wisemediaproduction.com/services", image: "https://media.base44.com/images/public/69d7f244c611720937580e69/9608a1dea_imgi_2_511022909_770830232071173_7690403344677507773_n.png", type: "website"
   });
+  return <div className="min-h-screen bg-[#0d1a0f]">
+    <section className="mx-auto max-w-[1280px] px-6 pb-14 pt-14 sm:px-10 sm:pt-20 lg:px-16">
+      <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d4392a]">What We Offer</span>
+      <h1 className="mt-3 font-playfair text-5xl font-medium text-[#e8dcc8] sm:text-6xl">Services</h1>
+      <p className="mt-4 max-w-2xl leading-7 text-[#e8dcc8]/60">
+        Photography, videography, drone services and live streaming for Eldoret occasions and creative projects. Specific deliverables and prices are confirmed by quote.
+      </p>
+    </section>
+    <section className="mx-auto max-w-[1280px] px-6 pb-24 sm:px-10 lg:px-16">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+        {SERVICES.map((service, index) => {
+          const Icon = ICONS[index % ICONS.length];
+          const needsVerification = service.slug === "portrait-brand-photography";
 
-  return (
-    <div className="bg-[#0d1a0f] min-h-screen">
-      {/* PAGE HEADER */}
-      <div
-        className="relative pt-36 pb-24 px-6 text-center overflow-hidden"
-        style={{ backgroundImage: "url(https://images.unsplash.com/photo-1531058020387-3be344556be6?w=1600&q=80)", backgroundSize: "cover", backgroundPosition: "center" }}
-      >
-        <div className="absolute inset-0 bg-[#0d1a0f]/88" />
-        <div className="relative z-10">
-          <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">What We Offer</span>
-          <h1 className="font-playfair text-6xl md:text-8xl text-cream italic mt-4">Services</h1>
-          <p className="font-source text-cream/50 mt-6 max-w-xl mx-auto leading-relaxed">
-            World-class visual production services tailored for brands, couples, artists, and organizations who demand excellence.
-          </p>
-        </div>
-      </div>
-
-      {/* SERVICES LIST */}
-      <div className="max-w-7xl mx-auto px-6 py-24">
-        {SERVICES.map((s, i) => (
-          <div
-            key={i}
-            className={`grid md:grid-cols-2 gap-12 items-center mb-28 ${i % 2 === 1 ? "md:grid-flow-dense" : ""}`}
-          >
-            <div className={`relative ${i % 2 === 1 ? "md:col-start-2" : ""}`}>
-              <img src={s.img} alt={s.title} className="w-full h-[480px] object-cover" />
-              <div className="absolute -bottom-4 -left-4 bg-red-600 px-5 py-3">
-                <span className="font-playfair text-white text-4xl font-bold italic">{s.num}</span>
+          return (
+            <Link
+              key={service.slug}
+              to={`/services/${service.slug}`}
+              aria-label={`Learn about ${service.title}`}
+              className="group overflow-hidden rounded-2xl border border-[#e8dcc8]/10 bg-[#0a140b] transition duration-300 hover:-translate-y-1 hover:border-[#d4392a]/45 hover:shadow-xl hover:shadow-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8dcc8]"
+            >
+              <div className="relative aspect-[16/8] overflow-hidden bg-[#101b13]">
+                <img
+                  src={service.img}
+                  alt={`${service.title} service`}
+                  className="size-full object-cover transition duration-700 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a140b]/55 to-transparent" />
+                <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-[#e8dcc8]/20 bg-[#0d1a0f]/80 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[#e8dcc8] backdrop-blur">
+                  <Icon className="size-4 text-[#d4392a]" />
+                  Service {service.num}
+                </span>
               </div>
-            </div>
-            <div className={i % 2 === 1 ? "md:col-start-1 md:row-start-1" : ""}>
-              <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">Service {s.num}</span>
-              <h2 className="font-playfair text-4xl md:text-5xl text-cream mt-4 mb-6 leading-tight italic">{s.title}</h2>
-              <p className="font-source text-cream/60 leading-relaxed mb-8">{s.desc}</p>
-              <ul className="grid grid-cols-2 gap-3 mb-10">
-                {s.features.map(f => (
-                  <li key={f} className="flex items-center gap-2 font-source text-sm text-cream/70">
-                    <Check className="w-4 h-4 text-red-500 flex-shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.2em] uppercase px-8 py-4 transition-colors"
-              >
-                Enquire Now <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* PROCESS */}
-      <div className="bg-[#0a140b] py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <span className="text-red-500 font-source text-xs font-bold tracking-[0.3em] uppercase">How We Work</span>
-            <h2 className="font-playfair text-5xl text-cream italic mt-4">Our Process</h2>
-          </div>
-          <div className="grid md:grid-cols-5 gap-6">
-            {PROCESS.map(({ step, title, desc }) => (
-              <div key={step} className="text-center group">
-                <div className="w-16 h-16 border border-red-600/40 group-hover:border-red-600 group-hover:bg-red-600/10 flex items-center justify-center mx-auto mb-5 transition-colors">
-                  <span className="font-playfair text-red-500 text-xl font-bold">{step}</span>
+              <div className="p-6 sm:p-8">
+                <h2 className="font-playfair text-2xl leading-tight text-[#e8dcc8] sm:text-3xl">{service.title}</h2>
+                <p className="mt-3 max-w-xl text-sm leading-7 text-[#e8dcc8]/60">{service.desc}</p>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#e8dcc8]/10 pt-5">
+                  <span className={`text-xs font-medium ${needsVerification ? "text-amber-200" : "text-[#e8dcc8]/50"}`}>
+                    {needsVerification ? "[Needs Verification] Owner confirmation required" : "Scope and deliverables confirmed by quote"}
+                  </span>
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#e8dcc8]">
+                    Explore service <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                  </span>
                 </div>
-                <h3 className="font-source font-bold text-cream text-sm tracking-wide mb-3">{title}</h3>
-                <p className="font-source text-cream/40 text-xs leading-relaxed">{desc}</p>
               </div>
-            ))}
-          </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+    <section className="bg-[#0a140b] px-6 py-16 sm:px-10 sm:py-20 lg:px-16">
+      <div className="mx-auto max-w-[1280px]">
+        <div className="mb-10 max-w-xl">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d4392a]">How We Work</span>
+          <h2 className="mt-3 font-playfair text-4xl text-[#e8dcc8] sm:text-5xl">Our Process</h2>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {PROCESS.map(({ step, title, desc }) => (
+            <article key={step} className="rounded-2xl border border-[#e8dcc8]/10 bg-[#0d1a0f] p-6">
+              <span className="inline-grid size-10 place-items-center rounded-full bg-[#d4392a]/10 text-sm font-semibold text-[#d4392a]">{step}</span>
+              <h3 className="mt-5 font-sans text-base font-semibold text-[#e8dcc8]">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#e8dcc8]/55">{desc}</p>
+            </article>
+          ))}
         </div>
       </div>
-
-      {/* CTA */}
-      <div className="py-24 px-6 text-center">
-        <h2 className="font-playfair text-5xl md:text-6xl text-cream italic mb-6">Ready to Begin?</h2>
-        <p className="font-source text-cream/50 mb-10 max-w-lg mx-auto">Let's discuss your project and create something extraordinary together.</p>
-        <Link
-          to="/contact"
-          className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-source font-bold text-xs tracking-[0.2em] uppercase px-10 py-5 transition-colors"
-        >
-          Get a Quote <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
-    </div>
-  );
+    </section>
+    <section className="px-6 py-20 text-center sm:px-10"><h2 className="font-playfair text-4xl text-[#e8dcc8] sm:text-5xl">Ready to Begin?</h2><p className="mx-auto mt-4 max-w-lg leading-7 text-[#e8dcc8]/60">Let&apos;s discuss your project and create something extraordinary together.</p><Link to="/contact" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#d4392a] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#b52e20]">Get a Quote <ArrowRight className="size-4" /></Link></section>
+  </div>;
 }

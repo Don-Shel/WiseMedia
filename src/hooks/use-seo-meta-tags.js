@@ -21,7 +21,7 @@ export const useSeoMetaTags = (config) => {
       title = 'Wise Media Production | Professional Photography & Videography in Eldoret, Kenya',
       description = 'Wise Media Production - Professional photography and videography in Eldoret, Kenya',
       keywords = 'photography eldoret, videography kenya, wise media production',
-      url = 'https://wisemediaproduction.com',
+      url = '/',
       image = 'https://media.base44.com/images/public/69d7f244c611720937580e69/9608a1dea_imgi_2_511022909_770830232071173_7690403344677507773_n.png',
       type = 'website',
       author = 'Wise Media Production',
@@ -35,12 +35,13 @@ export const useSeoMetaTags = (config) => {
     updateMetaTag('keywords', keywords);
     updateMetaTag('author', author);
     updateMetaTag('robots', robots);
-    updateMetaTag('canonical', url);
+    const canonicalUrl = /^https?:\/\//i.test(url) ? url : `${window.location.origin}${url.startsWith('/') ? url : `/${url}`}`;
+    updateCanonicalLink(canonicalUrl);
 
     // Update Open Graph tags
     updateMetaTag('og:title', title, 'property');
     updateMetaTag('og:description', description, 'property');
-    updateMetaTag('og:url', url, 'property');
+    updateMetaTag('og:url', canonicalUrl, 'property');
     updateMetaTag('og:type', type, 'property');
     updateMetaTag('og:image', image, 'property');
     updateMetaTag('og:locale', 'en_KE', 'property');
@@ -90,7 +91,7 @@ const updateMetaTag = (name, content, type = 'name') => {
 /**
  * Update or create canonical link
  */
-const updateMetaTag_Canonical = (url) => {
+const updateCanonicalLink = (url) => {
   let link = document.querySelector('link[rel="canonical"]');
 
   if (!link) {

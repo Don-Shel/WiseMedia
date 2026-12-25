@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Wise Media Production",
+  "short_name": "Wise Media",
+  "description": "Photography, videography, drone services and live streaming in Eldoret, Kenya.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1a0f",
+  "theme_color": "#0d1a0f"
+}

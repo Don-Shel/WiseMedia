@@ -1,9 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { useSeoMetaTags } from '@/hooks/use-seo-meta-tags';
 
 export default function PageNotFound() {
   const location = useLocation();
   const pageName = location.pathname.substring(1);
+  useSeoMetaTags({ title: 'Page Not Found | Wise Media Production', description: 'The requested page could not be found.', robots: 'noindex, nofollow' });
 
   return (
     <div className="min-h-screen bg-[#0d1a0f] flex items-center justify-center px-6">
