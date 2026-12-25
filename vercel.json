@@ -1,5 +1,0 @@
-{
-  "outputFileTracingIncludes": {
-    "/api/live-access": ["./.v0-cms/live-events/**/*.md", "./v0-cms.config.js"]
-  }
-}
